@@ -1,5 +1,7 @@
 import Foundation
+#if !APP_STORE
 import Sparkle
+#endif
 import SwiftUI
 
 /// Whether Sparkle's updater starts at launch (T6.3, TRD › Environments and release › Updates).
@@ -39,6 +41,14 @@ final class AppUpdater {
     /// "Check for Updates…".
     private(set) var canCheckForUpdates = false
 
+    #if APP_STORE
+    /// The Mac App Store build has no Sparkle: the App Store updates it, so the updater never starts.
+    init(launch: UpdaterLaunch) {}
+
+    var isStarted: Bool { false }
+
+    func checkForUpdates() {}
+    #else
     @ObservationIgnored private let controller: SPUStandardUpdaterController?
     @ObservationIgnored private var observation: NSKeyValueObservation?
 
@@ -65,6 +75,7 @@ final class AppUpdater {
         guard canCheckForUpdates else { return }
         controller?.checkForUpdates(nil)
     }
+    #endif
 }
 
 /// RemoteDeck › Check for Updates…, enabled only while Sparkle can start a check.
@@ -74,8 +85,11 @@ struct UpdateCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .appInfo) {
+            // The Mac App Store build has no "Check for Updates…": the App Store updates it.
+            #if !APP_STORE
             Button(settings.t("menu_check_for_updates")) { updater.checkForUpdates() }
                 .disabled(!updater.canCheckForUpdates)
+            #endif
         }
     }
 }

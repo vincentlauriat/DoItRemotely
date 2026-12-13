@@ -55,3 +55,7 @@ Packages/RFBKit/Tests/RFBKitTests/Captures/**/*.png
 # Throwaway spikes (scratch packages, deleted after their report)
 Spikes/
 __pycache__/
+*.pkg
+# App Store exports (release-ios.sh, release-mac-appstore.sh): .ipa/.pkg plus Xcode export logs
+release/ios/
+release/macappstore/

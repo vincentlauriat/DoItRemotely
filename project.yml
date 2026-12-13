@@ -40,6 +40,14 @@ schemes:
       config: Debug
       targets:
         - RemoteDeckMobileTests
+  RemoteDeckAppStore:
+    build:
+      targets:
+        RemoteDeckAppStore: all
+    run:
+      config: Release
+    archive:
+      config: Release
   RemoteDeck:
     build:
       targets:
@@ -135,6 +143,62 @@ targets:
         # sandbox; it needs the -spks / -spki mach-lookup exceptions in RemoteDeck.entitlements. No
         # Downloader service: network.client is already granted.
         SUEnableInstallerLauncherService: true
+
+  # Mac App Store build of the Mac app (same sources, same bundle id, same version). The App Store
+  # updates it, so it has no Sparkle: no package, no SU* keys, no mach-lookup exceptions, and the
+  # APP_STORE condition compiles the updater out (Updates/AppUpdater.swift). The Developer ID DMG
+  # (target RemoteDeck, Scripts/release.sh) keeps Sparkle. Archived and uploaded by
+  # Scripts/release-mac-appstore.sh into its own derived data (both products are "RemoteDeck.app").
+  RemoteDeckAppStore:
+    type: application
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: RemoteDeck
+        excludes:
+          - "**/*.entitlements"
+          - "Info.plist"
+          - "**/.omc/**"
+    dependencies:
+      - package: RFBKit
+      - package: RemoteDeckCore
+      - package: ClaudeKit
+      - package: SSHKit
+      - package: GhosttyVT
+        product: GhosttyEngine
+    settings:
+      base:
+        PRODUCT_NAME: RemoteDeck
+        PRODUCT_MODULE_NAME: RemoteDeck
+        PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_STORE"
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "6.0"
+        MARKETING_VERSION: "1.2.0"
+        CURRENT_PROJECT_VERSION: "6"
+        MACOSX_DEPLOYMENT_TARGET: "15.0"
+        CODE_SIGN_ENTITLEMENTS: AppStoreMac/RemoteDeck.entitlements
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        DEVELOPMENT_TEAM: KFLACS69T9
+    info:
+      path: AppStoreMac/Info.plist
+      properties:
+        CFBundleName: $(PRODUCT_NAME)
+        CFBundleDisplayName: $(PRODUCT_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSMinimumSystemVersion: "15.0"
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: ""
+        NSBonjourServices:
+          - _rfb._tcp
+          - _net-assistant._udp
+        NSLocalNetworkUsageDescription: "RemoteDeck looks for Macs with Screen Sharing or Remote Management on your local network, and connects to the machines you add."
+        # Same answer as the iOS app (T10.10): standard encryption only (SSH, HTTPS, TLS).
+        ITSAppUsesNonExemptEncryption: false
 
   # iOS / iPadOS app (Step 10, docs/superpowers/specs/2026-12-07-ios-duo-design.md). It compiles the
   # platform-free folders of RemoteDeck/ (models, services, localization) plus RemoteDeckMobile/.
