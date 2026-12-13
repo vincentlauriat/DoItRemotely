@@ -10,6 +10,31 @@ import ClaudeKit
 struct HelpTests {
     // MARK: HelpDocument
 
+    @Test func theAppStoreBuildDropsEveryDirectDistributionLine() {
+        let readme = """
+        ## Install
+
+        Download the latest `RemoteDeck-<version>.dmg` from the [GitHub Releases page](https://example.com).
+
+        Requires macOS 15. The DMG is signed, notarized and stapled. **RemoteDeck › Check for Updates…** (Sparkle) installs new versions.
+
+        First launch:
+
+        - **Local Network.** Allow it.
+        | 🚀 **Updates** | Sparkle 2, EdDSA-signed |
+        """
+        let kept = HelpDocument.withoutDirectDistribution(readme)
+        #expect(!kept.lowercased().contains("dmg"))
+        #expect(!kept.lowercased().contains("sparkle"))
+        #expect(!kept.contains("Check for Updates"))
+        #expect(kept.contains("## Install"))
+        #expect(kept.contains("First launch:"))
+        #expect(kept.contains("**Local Network.** Allow it."))
+        // The Developer ID build (the one tests run) shows the README unchanged.
+        #expect(HelpDocument.forThisBuild(readme) == readme)
+    }
+
+
     @Test func splitsTheReadmeConstructs() {
         let blocks = HelpDocument.parse("""
         <div align="center">

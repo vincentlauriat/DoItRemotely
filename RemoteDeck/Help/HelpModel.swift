@@ -106,7 +106,7 @@ enum ReleaseNotes {
             return ReleaseEntry(title: title,
                                 date: release.publishedAt.map { HelpDocument.stripInvisibles(String($0.prefix(10))) },
                                 isPrerelease: release.prerelease == true,
-                                notes: HelpRendered(source: HelpDocument.parse(release.body ?? "")))
+                                notes: HelpRendered(source: HelpDocument.parse(HelpDocument.forThisBuild(release.body ?? ""))))
         }
     }
 }
@@ -264,7 +264,7 @@ final class HelpModel {
         switch page {
         case .help:
             guard let text = String(data: data, encoding: .utf8) else { throw .invalidResponse }
-            return .loaded(.document(HelpRendered(source: HelpDocument.parse(text))))
+            return .loaded(.document(HelpRendered(source: HelpDocument.parse(HelpDocument.forThisBuild(text)))))
         case .whatsNew:
             let entries = try ReleaseNotes.entries(from: data)
             return entries.isEmpty ? .empty : .loaded(.releases(entries))
