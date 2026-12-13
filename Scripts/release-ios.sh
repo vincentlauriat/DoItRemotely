@@ -108,13 +108,14 @@ echo "  profile $PROFILE_UUID, certificate $SIGNING_SHA1"
 step "Export for App Store Connect"
 rm -rf "$EXPORT_DIR"
 mkdir -p "$EXPORT_DIR"
-OPTIONS="$(mktemp -t remotedeck-export).plist"
+OPTIONS_DIR="$(mktemp -d)"
+OPTIONS="$OPTIONS_DIR/ExportOptions.plist"
 cp "$EXPORT_OPTIONS" "$OPTIONS"
 plutil -replace signingCertificate -string "$SIGNING_SHA1" "$OPTIONS"
 plutil -replace provisioningProfiles -json "{\"$BUNDLE_ID\": \"$PROFILE_UUID\"}" "$OPTIONS"
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$EXPORT_DIR" \
   -exportOptionsPlist "$OPTIONS" -quiet
-rm -f "$OPTIONS"
+rm -rf "$OPTIONS_DIR"
 IPA="$(find "$EXPORT_DIR" -maxdepth 1 -name '*.ipa' | head -1)"
 [ -n "$IPA" ] && [ -s "$IPA" ] || fail "no .ipa in $EXPORT_DIR"
 mv "$IPA" "$EXPORT_DIR/RemoteDeck.ipa"
@@ -137,9 +138,9 @@ grep -q '^Authority=Apple Distribution' <<<"$SIGNING" \
   || fail "the app is not signed with an Apple Distribution identity"
 
 python3 -I - "$APP/Info.plist" "$CHECK_DIR/entitlements.plist" "$CHECK_DIR/profile.plist" \
-  "$BUNDLE_ID" "$VERSION" "$BUILD" <<'PY'
+  "$BUNDLE_ID" "$VERSION" "$BUILD" "$PROFILE_UUID" <<'PY'
 import plistlib, sys
-info_path, ent_path, prof_path, bundle_id, version, build = sys.argv[1:]
+info_path, ent_path, prof_path, bundle_id, version, build, profile_uuid = sys.argv[1:]
 info = plistlib.load(open(info_path, "rb"))
 ent = plistlib.load(open(ent_path, "rb"))
 prof = plistlib.load(open(prof_path, "rb"))
@@ -160,6 +161,8 @@ expect("iCloud containers", ent.get("com.apple.developer.icloud-container-identi
        ["iCloud.fr.vincentlauriat.remotedeck"])
 expect("get-task-allow", ent.get("get-task-allow", False), False)
 expect("profile lists no devices (App Store)", "ProvisionedDevices" in prof, False)
+expect("profile is not for all devices (not Developer ID / Enterprise)", prof.get("ProvisionsAllDevices", False), False)
+expect("embedded profile UUID", prof.get("UUID"), profile_uuid)
 groups = ent.get("keychain-access-groups") or []
 ok = any(g.endswith(".fr.vincentlauriat.remotedeck") for g in groups)
 print(f"  {'ok ' if ok else 'BAD'} keychain group: {groups!r}")

@@ -32,6 +32,31 @@ struct HelpListItem: Equatable, Sendable {
 /// blocks and comments are dropped; inline images are dropped (a linked badge with them) and a few
 /// inline HTML tags are removed (`HelpDocument.cleanInline`), the rest stays literal text.
 enum HelpDocument {
+    /// Mac App Store build (`APP_STORE`): drops every line about the Developer ID DMG or Sparkle, so
+    /// Help and What's New never offer a download or an update path outside the App Store (App Review
+    /// guideline 2.4.5). Pure; tested on both inputs whatever the build.
+    static func withoutDirectDistribution(_ markdown: String) -> String {
+        let markers = ["sparkle", ".dmg", "dmg ", " dmg", "check for updates", "appcast", "release.sh",
+                       "releases/latest", "notarize", "notarized", "gatekeeper"]
+        return markdown.replacingOccurrences(of: "\r\n", with: "\n")
+            .split(separator: "\n", omittingEmptySubsequences: false)
+            .filter { line in
+                let lower = line.lowercased()
+                return !markers.contains { lower.contains($0) }
+            }
+            .joined(separator: "\n")
+    }
+
+    /// The Markdown a page shows in this build: unchanged, or without the direct-distribution lines in
+    /// the Mac App Store build.
+    static func forThisBuild(_ markdown: String) -> String {
+        #if APP_STORE
+        withoutDirectDistribution(markdown)
+        #else
+        markdown
+        #endif
+    }
+
     static func parse(_ markdown: String) -> [HelpBlock] {
         var parser = Parser(lines: markdown.replacingOccurrences(of: "\r\n", with: "\n")
             .replacingOccurrences(of: "\r", with: "\n")

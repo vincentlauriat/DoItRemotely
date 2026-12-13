@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find or create the iOS App Store provisioning profile for RemoteDeck (T10.10).
+"""Find or create an App Store provisioning profile for RemoteDeck (T10.10, iOS and Mac App Store).
 
 Used by release-ios.sh. The Xcode account is not reachable from a script, and the App Store Connect API
 key is not given cloud-managed distribution certificates, so automatic export finds no App Store profile.
@@ -7,12 +7,13 @@ This helper does what Xcode would: through the API it picks the newest "Apple Di
 whose private key is in the login keychain, reuses an active IOS_APP_STORE profile for the bundle id that
 contains it (or creates one), and installs it where Xcode looks for profiles.
 
-    asc_profile.py <bundle id> <profile name>
+    asc_profile.py <bundle id> <profile name> [IOS_APP_STORE | MAC_APP_STORE]
 
 Reads NOTARY_KEY_ID, NOTARY_ISSUER_ID and NOTARY_KEY_PATH from the environment. Prints one line:
 "<profile UUID> <certificate SHA-1>". Never deletes or edits an existing profile.
 """
 import base64
+import datetime
 import hashlib
 import json
 import os
@@ -69,9 +70,12 @@ def local_distribution_sha1s():
 
 def main():
     global TOKEN
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    bundle_identifier, profile_name = sys.argv[1:]
+    bundle_identifier, profile_name = sys.argv[1:3]
+    profile_type = sys.argv[3] if len(sys.argv) == 4 else "IOS_APP_STORE"
+    if profile_type not in ("IOS_APP_STORE", "MAC_APP_STORE"):
+        sys.exit(f"unknown profile type {profile_type}")
     TOKEN = jwt()
 
     bundles = call("GET", "/bundleIds", {"filter[identifier]": bundle_identifier,
@@ -93,7 +97,7 @@ def main():
 
     # Any active App Store profile for the bundle id that holds a certificate we can sign with.
     profile, cert_sha1 = None, None
-    for candidate in call("GET", "/profiles", {"filter[profileType]": "IOS_APP_STORE",
+    for candidate in call("GET", "/profiles", {"filter[profileType]": profile_type,
                                                "filter[profileState]": "ACTIVE",
                                                "include": "bundleId,certificates",
                                                "fields[profiles]": "name,profileContent,uuid,bundleId,certificates",
@@ -111,10 +115,13 @@ def main():
         # and the profile is made once by hand (developer.apple.com › Profiles, "App Store Connect").
         cert_id = max(certificates, key=lambda key: certificates[key])
         cert_sha1 = certificates[cert_id][1]
+        # Dated name: App Store Connect refuses a second profile with the name of an expired or invalid one,
+        # which this script never deletes.
+        profile_name = f"{profile_name} {datetime.date.today():%Y-%m-%d}"
         log(f"creating App Store profile \"{profile_name}\"")
         profile = call("POST", "/profiles", body={"data": {
             "type": "profiles",
-            "attributes": {"name": profile_name, "profileType": "IOS_APP_STORE"},
+            "attributes": {"name": profile_name, "profileType": profile_type},
             "relationships": {
                 "bundleId": {"data": {"type": "bundleIds", "id": bundle["id"]}},
                 "certificates": {"data": [{"type": "certificates", "id": cert_id}]},
@@ -123,7 +130,8 @@ def main():
 
     uuid = profile["attributes"]["uuid"]
     os.makedirs(PROFILE_DIR, exist_ok=True)
-    with open(os.path.join(PROFILE_DIR, uuid + ".mobileprovision"), "wb") as file:
+    extension = ".provisionprofile" if profile_type == "MAC_APP_STORE" else ".mobileprovision"
+    with open(os.path.join(PROFILE_DIR, uuid + extension), "wb") as file:
         file.write(base64.b64decode(profile["attributes"]["profileContent"]))
     print(uuid, cert_sha1)
 
