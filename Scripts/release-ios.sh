@@ -150,6 +150,7 @@ def expect(label, actual, wanted):
     print(f"  {'ok ' if ok else 'BAD'} {label}: {actual!r}" + ("" if ok else f" (expected {wanted!r})"))
     if not ok: problems.append(label)
 expect("CFBundleIdentifier", info.get("CFBundleIdentifier"), bundle_id)
+expect("CFBundleDisplayName (the store name)", info.get("CFBundleDisplayName"), "Do It Remotely")
 expect("CFBundleShortVersionString", info.get("CFBundleShortVersionString"), version)
 expect("CFBundleVersion", info.get("CFBundleVersion"), build)
 expect("ITSAppUsesNonExemptEncryption", info.get("ITSAppUsesNonExemptEncryption"), False)

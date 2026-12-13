@@ -126,8 +126,8 @@ grep -q "3rd Party Mac Developer Installer" <<<"$PKG_SIGNATURE" \
 CHECK_DIR="$(mktemp -d)"
 trap 'rm -rf "$CHECK_DIR"' EXIT
 pkgutil --expand-full "$PKG" "$CHECK_DIR/pkg" >/dev/null
-APP="$(find "$CHECK_DIR/pkg" -maxdepth 4 -name 'RemoteDeck.app' -type d | head -1)"
-[ -n "$APP" ] || fail "no RemoteDeck.app in the .pkg"
+APP="$(find "$CHECK_DIR/pkg" -maxdepth 4 -name 'Do It Remotely.app' -type d | head -1)"
+[ -n "$APP" ] || fail "no Do It Remotely.app in the .pkg"
 codesign --verify --strict --deep "$APP" || fail "codesign --verify failed"
 codesign -d --entitlements :- "$APP" 2>/dev/null > "$CHECK_DIR/entitlements.plist"
 security cms -D -i "$APP/Contents/embedded.provisionprofile" > "$CHECK_DIR/profile.plist" 2>/dev/null \
@@ -138,7 +138,7 @@ grep -q '^Authority=Apple Distribution' <<<"$SIGNING" \
   || fail "the app is not signed with an Apple Distribution identity"
 [ ! -e "$APP/Contents/Frameworks/Sparkle.framework" ] || fail "Sparkle.framework is in the App Store build"
 # Capture first: a failing otool must fail the check, not let an empty pipe pass it.
-LINKS="$(otool -L "$APP/Contents/MacOS/RemoteDeck")" || fail "otool could not read the App Store binary"
+LINKS="$(otool -L "$APP/Contents/MacOS/Do It Remotely")" || fail "otool could not read the App Store binary"
 if grep -qi sparkle <<<"$LINKS"; then
   fail "the App Store binary links Sparkle"
 fi
@@ -159,6 +159,7 @@ def expect(label, actual, wanted):
     print(f"  {'ok ' if ok else 'BAD'} {label}: {actual!r}" + ("" if ok else f" (expected {wanted!r})"))
     if not ok: problems.append(label)
 expect("CFBundleIdentifier", info.get("CFBundleIdentifier"), bundle_id)
+expect("CFBundleDisplayName (the store name)", info.get("CFBundleDisplayName"), "Do It Remotely")
 expect("CFBundleShortVersionString", info.get("CFBundleShortVersionString"), version)
 expect("CFBundleVersion", info.get("CFBundleVersion"), build)
 expect("ITSAppUsesNonExemptEncryption", info.get("ITSAppUsesNonExemptEncryption"), False)

@@ -161,7 +161,7 @@ extension LibraryDemo {
         \r
         Debian GNU/Linux comes with ABSOLUTELY NO WARRANTY, to the extent\r
         permitted by applicable law.\r
-        \u{1B}[2m(RemoteDeck demo: a scripted shell, nothing runs on a real machine.)\u{1B}[0m\r
+        \u{1B}[2m(Do It Remotely demo: a scripted shell, nothing runs on a real machine.)\u{1B}[0m\r
         Last login: Sun Nov  8 18:42:07 2026 from 192.0.2.20\r
 
         """

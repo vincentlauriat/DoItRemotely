@@ -586,7 +586,7 @@ enum LibraryDemo {
     static let demoReadme = """
     <div align="center">
 
-    # RemoteDeck
+    # Do It Remotely
 
     **Demo page.** In a release build this window shows the live README from GitHub.
 

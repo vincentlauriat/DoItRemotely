@@ -138,7 +138,7 @@ struct HelpTests {
         }
         #expect(blocks.contains { if case .table = $0 { true } else { false } })
         #expect(blocks.contains { if case .code = $0 { true } else { false } })
-        #expect(blocks.first == .heading(level: 1, text: "RemoteDeck"))
+        #expect(blocks.first == .heading(level: 1, text: "Do It Remotely"))
     }
 
     @Test func relativeLinksResolveAgainstTheRepository() throws {
@@ -251,7 +251,7 @@ struct HelpTests {
         guard case .loaded(.document(let page)) = help.phase else {
             Issue.record("help: \(help.phase)"); return
         }
-        #expect(page.source.first == .heading(level: 1, text: "RemoteDeck"))
+        #expect(page.source.first == .heading(level: 1, text: "Do It Remotely"))
         let whatsNew = HelpModel(page: .whatsNew, transport: LibraryDemo.HelpTransport())
         await whatsNew.load()
         guard case .loaded(.releases(let entries)) = whatsNew.phase else {

@@ -86,6 +86,8 @@ targets:
     settings:
       base:
         PRODUCT_NAME: RemoteDeck
+        # The name people see (store, Dock, menu, Home Screen): "RemoteDeck" is taken on the U.S. store.
+        APP_DISPLAY_NAME: Do It Remotely
         # Same module name in every config (Debug's product is "RemoteDeck Dev"),
         # so tests can `@testable import RemoteDeck`.
         PRODUCT_MODULE_NAME: RemoteDeck
@@ -112,11 +114,12 @@ targets:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.dev
           PRODUCT_NAME: RemoteDeck Dev
+          APP_DISPLAY_NAME: Do It Remotely Dev
     info:
       path: RemoteDeck/Info.plist
       properties:
-        CFBundleName: $(PRODUCT_NAME)
-        CFBundleDisplayName: $(PRODUCT_NAME)
+        CFBundleName: $(APP_DISPLAY_NAME)
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
         CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -128,7 +131,7 @@ targets:
         NSBonjourServices:
           - _rfb._tcp
           - _net-assistant._udp
-        NSLocalNetworkUsageDescription: "RemoteDeck looks for Macs with Screen Sharing or Remote Management on your local network, and connects to the machines you add."
+        NSLocalNetworkUsageDescription: "Do It Remotely looks for Macs with Screen Sharing or Remote Management on your local network, and connects to the machines you add."
         # Sparkle auto-update (T6.3). Public half of the EdDSA key in the login keychain under the
         # account "RemoteDeck" (sign_update --account RemoteDeck): NEVER regenerate it nor change this
         # value, or every installed copy rejects all later updates (see Scripts/release.sh header).
@@ -170,7 +173,10 @@ targets:
         product: GhosttyEngine
     settings:
       base:
-        PRODUCT_NAME: RemoteDeck
+        # The App Store installs "Do It Remotely.app" (the store name); the module stays RemoteDeck.
+        # The DMG target keeps RemoteDeck.app so Sparkle updates replace the same bundle.
+        PRODUCT_NAME: Do It Remotely
+        APP_DISPLAY_NAME: Do It Remotely
         PRODUCT_MODULE_NAME: RemoteDeck
         PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_STORE"
@@ -190,11 +196,12 @@ targets:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.dev
           PRODUCT_NAME: RemoteDeck Dev
+          APP_DISPLAY_NAME: Do It Remotely Dev
     info:
       path: AppStoreMac/Info.plist
       properties:
-        CFBundleName: $(PRODUCT_NAME)
-        CFBundleDisplayName: $(PRODUCT_NAME)
+        CFBundleName: $(APP_DISPLAY_NAME)
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
         CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -204,7 +211,7 @@ targets:
         NSBonjourServices:
           - _rfb._tcp
           - _net-assistant._udp
-        NSLocalNetworkUsageDescription: "RemoteDeck looks for Macs with Screen Sharing or Remote Management on your local network, and connects to the machines you add."
+        NSLocalNetworkUsageDescription: "Do It Remotely looks for Macs with Screen Sharing or Remote Management on your local network, and connects to the machines you add."
         # Same answer as the iOS app (T10.10): standard encryption only (SSH, HTTPS, TLS).
         ITSAppUsesNonExemptEncryption: false
 
@@ -257,6 +264,8 @@ targets:
     settings:
       base:
         PRODUCT_NAME: RemoteDeck
+        # The name people see (store, Dock, menu, Home Screen): "RemoteDeck" is taken on the U.S. store.
+        APP_DISPLAY_NAME: Do It Remotely
         PRODUCT_MODULE_NAME: RemoteDeckMobile
         PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck
         SWIFT_VERSION: "6.0"
@@ -280,11 +289,12 @@ targets:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.dev
           PRODUCT_NAME: RemoteDeck Dev
+          APP_DISPLAY_NAME: Do It Remotely Dev
     info:
       path: RemoteDeckMobile/Info.plist
       properties:
-        CFBundleName: $(PRODUCT_NAME)
-        CFBundleDisplayName: $(PRODUCT_NAME)
+        CFBundleName: $(APP_DISPLAY_NAME)
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
         CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
@@ -301,7 +311,7 @@ targets:
         NSBonjourServices:
           - _rfb._tcp
           - _net-assistant._udp
-        NSLocalNetworkUsageDescription: "RemoteDeck looks for Macs with Screen Sharing or Remote Management on your local network, and connects to the machines you add."
+        NSLocalNetworkUsageDescription: "Do It Remotely looks for Macs with Screen Sharing or Remote Management on your local network, and connects to the machines you add."
         # iCloud Sync on iOS (T10.3, `CloudSyncEntitlement`): YES in a signed build, which always carries
         # RemoteDeckMobile.entitlements; NO when built with CODE_SIGNING_ALLOWED=NO (no entitlements,
         # where a CKContainer would trap), so that build keeps sync off.

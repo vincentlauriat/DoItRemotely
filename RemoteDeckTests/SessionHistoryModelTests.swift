@@ -177,7 +177,7 @@ struct SessionHistoryModelTests {
         let list = [HistoryEntry(machineID: UUID(), machineName: "A, B", startedAt: fixedNow, outcome: .cancelled)]
         await model.export(list)
         #expect(exporter.suggestedNames.count == 1)
-        #expect(exporter.suggestedNames[0].hasPrefix("RemoteDeck History 2026-10-2"))
+        #expect(exporter.suggestedNames[0].hasPrefix("Do It Remotely History 2026-10-2"))
         #expect(exporter.suggestedNames[0].hasSuffix(".csv"))
         let written = try #require(exporter.written.first)
         #expect(String(decoding: written.data, as: UTF8.self) == HistoryCSV.make(list))

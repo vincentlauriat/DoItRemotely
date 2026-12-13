@@ -147,7 +147,7 @@ final class SessionHistoryModel {
 
     /// `RemoteDeck History 2026-10-23.csv` (local date).
     func suggestedFileName() -> String {
-        "RemoteDeck History \(now().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())).csv"
+        "Do It Remotely History \(now().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())).csv"
     }
 
     /// Export… : every record (not only the filtered rows), as CSV, to the file the user picks.

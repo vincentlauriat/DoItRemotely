@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project status
 
-**RemoteDeck** (provisional name): a native macOS client that opens screen sessions on remote Macs (Apple Remote Desktop / RFB-VNC protocol) and on Anthropic computer use environments (VNC), and terminal sessions on SSH machines (Linux servers, Raspberry Pi, cloud VMs: shell, saved local port forwards, SFTP upload/download). The skeleton was bootstrapped from `Templates/AppKitTemplate` (task T1.1); the template's demo `Item` files were replaced by the Library Window in T3.4.
+**Do It Remotely** (shown name, decided 2026-12-13: "RemoteDeck" is taken on the U.S. App Store; `APP_DISPLAY_NAME` in `project.yml`, every UI string, README, `docs/`). Code, targets, modules, bundle ids, Keychain services, the repository and the DMG's `RemoteDeck.app` keep **RemoteDeck**; the Mac App Store build installs `Do It Remotely.app`. The app: a native macOS client that opens screen sessions on remote Macs (Apple Remote Desktop / RFB-VNC protocol) and on Anthropic computer use environments (VNC), and terminal sessions on SSH machines (Linux servers, Raspberry Pi, cloud VMs: shell, saved local port forwards, SFTP upload/download). The skeleton was bootstrapped from `Templates/AppKitTemplate` (task T1.1); the template's demo `Item` files were replaced by the Library Window in T3.4.
 
 ## Commands
 

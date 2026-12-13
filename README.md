@@ -1,8 +1,10 @@
 <div align="center">
 
-# RemoteDeck
+# Do It Remotely
 
 **A native macOS client for every remote screen you use.**
+
+*Called RemoteDeck during development: the repository, the code and the DMG's `RemoteDeck.app` keep that name. On the App Store and in the app it is Do It Remotely.*
 
 Macs over Apple Remote Desktop / Screen Sharing, VNC desktops, Anthropic computer use environments and SSH terminals, from one window, with saved credentials, tabs, and an optional assistant (Claude, or Apple's on-device model) that acts on the remote screen or in the terminal one confirmed action at a time.
 
@@ -15,7 +17,7 @@ Macs over Apple Remote Desktop / Screen Sharing, VNC desktops, Anthropic compute
 
 ---
 
-![The desktop of Anthropic's computer use reference container, a real frame decoded by RemoteDeck's RFBKit (rfb-probe)](docs/assets/computer-use.png)
+![The desktop of Anthropic's computer use reference container, a real frame decoded by Do It Remotely's RFBKit (rfb-probe)](docs/assets/computer-use.png)
 
 *A real frame from Anthropic's computer use reference container, decoded by RFBKit. Below: a Screen Session on a remote Mac (the remote desktop is an illustration drawn for this page; the window around it is a real capture), then an SSH terminal tab with the Terminal Assistant proposing a command (demo mode: a scripted shell and a scripted assistant).*
 
@@ -25,7 +27,7 @@ Macs over Apple Remote Desktop / Screen Sharing, VNC desktops, Anthropic compute
 
 ## Why
 
-Reaching a remote Mac usually means juggling Apple Remote Desktop (heavy, built for fleet management) and the built-in Screen Sharing app (no machine library, no tabs), Anthropic computer use desktops need yet another VNC client or a browser page, and Linux servers live in a separate terminal app. RemoteDeck is one fast, keyboard-friendly app for all of them: a Machine Library with credentials in the Keychain, screen and terminal sessions in tabs, Bonjour discovery on the LAN, and nothing of ARD's fleet management.
+Reaching a remote Mac usually means juggling Apple Remote Desktop (heavy, built for fleet management) and the built-in Screen Sharing app (no machine library, no tabs), Anthropic computer use desktops need yet another VNC client or a browser page, and Linux servers live in a separate terminal app. Do It Remotely is one fast, keyboard-friendly app for all of them: a Machine Library with credentials in the Keychain, screen and terminal sessions in tabs, Bonjour discovery on the LAN, and nothing of ARD's fleet management.
 
 It is a native SwiftUI + AppKit app with its own RFB/VNC protocol library (Apple Diffie-Hellman authentication, Raw, CopyRect, ZRLE and Tight decoding) and a Metal-backed framebuffer, sandboxed and notarized.
 
@@ -47,7 +49,7 @@ It is a native SwiftUI + AppKit app with its own RFB/VNC protocol library (Apple
 | 🐚 **Terminal Assistant** | The assistant in an SSH terminal tab (`⌘K`): Claude or Apple on device reads the terminal as text, explains it and proposes one command at a time, typed only after your Confirm; it waits for you on a password prompt; Copy on each command, and "Ask Assistant About Selection" quotes selected terminal text into the prompt (never sent on its own) |
 | 🔔 **Status Notifications** | A notification when a watched machine goes offline or comes back |
 | 📊 **Session History** | Local log of sessions with a 30-day summary and CSV export: the clock button in the Library toolbar, Window › Session History (`⌘Y`) or the Menu Bar Extra, which also offers quick connect |
-| 📐 **Remote resolution** | For a Mac with a huge or ultra-wide screen: over an SSH machine of the Library, RemoteDeck switches the remote display (with `displayplacer`) to the mode that best fits your window before the session opens, and puts it back when the window closes, on Quit or at the next launch |
+| 📐 **Remote resolution** | For a Mac with a huge or ultra-wide screen: over an SSH machine of the Library, Do It Remotely switches the remote display (with `displayplacer`) to the mode that best fits your window before the session opens, and puts it back when the window closes, on Quit or at the next launch |
 | 🔁 **Session resilience** | One automatic reconnect after a drop, a clean stop before sleep and a reconnect after wake |
 | 🔒 **Safe by default** | App Sandbox, Hardened Runtime, a warning before any unencrypted connection over the Internet, Apple authentication required for Macs with a user name |
 | 📖 **In-app Help & What's New** | Help (`⌘?`) and *What's New…* read this README and the release notes live from GitHub and render them natively (no web view) |
@@ -59,16 +61,16 @@ It is a native SwiftUI + AppKit app with its own RFB/VNC protocol library (Apple
 
 Download the latest `RemoteDeck-<version>.dmg` from the [GitHub Releases page](https://github.com/vincentlauriat/RemoteDeck/releases/latest), open it and drag **RemoteDeck** to **Applications**.
 
-Requires **macOS 15 Sequoia or later**. The DMG is signed with an Apple Developer ID, built with the Hardened Runtime and sandboxed, then notarized and stapled by Apple: it opens with a double-click, without a Gatekeeper warning, even offline. After that, **RemoteDeck › Check for Updates…** (Sparkle) installs new versions; it also checks once a day.
+Requires **macOS 15 Sequoia or later**. The DMG is signed with an Apple Developer ID, built with the Hardened Runtime and sandboxed, then notarized and stapled by Apple: it opens with a double-click, without a Gatekeeper warning, even offline. After that, **Do It Remotely › Check for Updates…** (Sparkle) installs new versions; it also checks once a day.
 
 First launch:
 
-- **Local Network.** macOS asks whether RemoteDeck may find devices on your local network. Allow it to use Bonjour Discovery and to reach machines on your LAN (System Settings › Privacy & Security › Local Network, if you said no).
-- **Accessibility (optional).** To send system shortcuts such as ⌘Tab or ⌘Space to the remote Mac instead of your own, grant Accessibility to RemoteDeck (System Settings › Privacy & Security › Accessibility). Without it, sessions work and those shortcuts stay local.
+- **Local Network.** macOS asks whether Do It Remotely may find devices on your local network. Allow it to use Bonjour Discovery and to reach machines on your LAN (System Settings › Privacy & Security › Local Network, if you said no).
+- **Accessibility (optional).** To send system shortcuts such as ⌘Tab or ⌘Space to the remote Mac instead of your own, grant Accessibility to Do It Remotely (System Settings › Privacy & Security › Accessibility). Without it, sessions work and those shortcuts stay local.
 - **Notifications (optional).** Asked only when you click "Allow notifications", for watched machines going offline or coming back.
 - **iCloud.** Machine Library sync uses your iCloud account; turn it on in onboarding or in Settings › iCloud.
 
-RFB is not encrypted beyond the Apple authentication exchange: use RemoteDeck on your LAN or through a VPN. A connection that reaches a public Internet address stops first and asks. SSH sessions are encrypted end to end; RemoteDeck asks once for read-only access to `~/.ssh` (to use your keys and `known_hosts`, never written) and never changes `known_hosts`.
+RFB is not encrypted beyond the Apple authentication exchange: use Do It Remotely on your LAN or through a VPN. A connection that reaches a public Internet address stops first and asks. SSH sessions are encrypted end to end; Do It Remotely asks once for read-only access to `~/.ssh` (to use your keys and `known_hosts`, never written) and never changes `known_hosts`.
 
 ## Quick start (build from source)
 
