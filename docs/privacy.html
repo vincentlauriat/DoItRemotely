@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RemoteDeck — Privacy Policy</title>
+<meta name="description" content="RemoteDeck privacy policy: the app collects no data. No account, no analytics, no tracking.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+  :root{
+    --bg:#ffffff; --bg-soft:#f5f7fb; --line:#e3e8f0; --ink:#172033; --muted:#566176;
+    --accent:#2e70e8; --on-accent:#ffffff;
+  }
+  body{background:var(--bg);color:var(--ink);font:16px/1.65 var(--font-sans)}
+  .wrap{max-width:780px;margin:0 auto;padding:0 24px}
+  nav{border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750;color:var(--ink);text-decoration:none}
+  .brand img{width:34px;height:34px}
+  main{padding:40px 0 56px}
+  h1{font-size:2rem;line-height:1.2;margin:0 0 6px}
+  h2{font-size:1.2rem;margin:32px 0 8px}
+  .updated{color:var(--muted);margin:0 0 24px}
+  a{color:var(--accent)}
+  code{background:var(--bg-soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em}
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px;text-align:center}
+  .langtog{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex:none}
+  .langtog button{background:transparent;border:0;color:var(--muted);font:600 12.5px/1 var(--font-mono);padding:0 10px;min-height:36px;cursor:pointer}
+  .langtog button+button{border-left:1px solid var(--line)}
+  .langtog button.on{background:var(--accent);color:var(--on-accent)}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="" width="34" height="34">RemoteDeck</a>
+  <div class="langtog" role="group" aria-label="Language / Langue">
+    <button type="button" data-lang="en" class="on" onclick="setLang('en')">EN</button>
+    <button type="button" data-lang="fr" onclick="setLang('fr')">FR</button>
+  </div>
+</div></nav>
+
+<main><div class="wrap">
+  <h1><span class="en">Privacy Policy</span><span class="fr">Politique de confidentialité</span></h1>
+  <p class="updated"><span class="en">RemoteDeck for Mac, iPhone and iPad · Last updated: December 13, 2026</span><span class="fr">RemoteDeck pour Mac, iPhone et iPad · Dernière mise à jour : 13 décembre 2026</span></p>
+
+  <h2><span class="en">In short</span><span class="fr">En bref</span></h2>
+  <p><span class="en">RemoteDeck collects no data. There is no account, no analytics, no advertising, no tracking and no server of ours. The developer never receives your machines, passwords, sessions or anything you type.</span><span class="fr">RemoteDeck ne collecte aucune donnée. Pas de compte, pas de mesure d'audience, pas de publicité, pas de suivi, et aucun serveur à nous. Le développeur ne reçoit jamais vos machines, vos mots de passe, vos sessions ni ce que vous tapez.</span></p>
+
+  <h2><span class="en">What stays on your devices</span><span class="fr">Ce qui reste sur vos appareils</span></h2>
+  <p><span class="en">Your Machine Library and session history are stored on your device. Passwords, SSH keys and passphrases, and your Anthropic API key are stored in the system Keychain.</span><span class="fr">Votre bibliothèque de machines et l'historique des sessions sont enregistrés sur votre appareil. Les mots de passe, les clés SSH et leurs phrases de passe, et votre clé d'API Anthropic sont rangés dans le Trousseau du système.</span></p>
+
+  <h2>iCloud</h2>
+  <p><span class="en">If you turn on iCloud sync, your Machine Library is stored in your own private iCloud database. Machine passwords and SSH keys sync through iCloud Keychain, end-to-end encrypted. Only your Apple Account can read either; the developer cannot. Session history and your API key never sync.</span><span class="fr">Si vous activez la synchronisation iCloud, votre bibliothèque de machines est stockée dans votre propre base iCloud privée. Les mots de passe des machines et les clés SSH se synchronisent par le Trousseau iCloud, chiffré de bout en bout. Seul votre compte Apple peut lire l'un ou l'autre ; pas le développeur. L'historique des sessions et votre clé d'API ne sont jamais synchronisés.</span></p>
+
+  <h2><span class="en">Where the app connects</span><span class="fr">Où l'app se connecte</span></h2>
+  <ul>
+    <li><span class="en"><b>The machines you add</b>: sessions, the Test connection button, and a short TCP probe for machines you mark Watch (the probe sends no credentials).</span><span class="fr"><b>Les machines que vous ajoutez</b> : sessions, bouton « Tester la connexion », et une courte sonde TCP pour les machines marquées « Surveiller » (la sonde n'envoie aucun identifiant).</span></li>
+    <li><span class="en"><b>Your local network</b> (Bonjour), only while the Discovery panel is open.</span><span class="fr"><b>Votre réseau local</b> (Bonjour), seulement quand le panneau Découverte est ouvert.</span></li>
+    <li><span class="en"><b>Anthropic</b>, only when you ask the assistant something with Claude and your own API key: your request, plus screenshots of that screen session or the text of that terminal. Anthropic's own privacy policy applies to that request. With Apple's on-device model, nothing leaves your device.</span><span class="fr"><b>Anthropic</b>, seulement quand vous posez une question à l'assistant avec Claude et votre propre clé d'API : votre demande, plus des captures de cette session d'écran ou le texte de ce terminal. La politique de confidentialité d'Anthropic s'applique à cette requête. Avec le modèle d'Apple sur l'appareil, rien ne quitte votre appareil.</span></li>
+    <li><span class="en"><b>GitHub</b>, when you open Help or What's New (and, for the version downloaded from GitHub, its daily update check). These requests carry no identifier and no cookie.</span><span class="fr"><b>GitHub</b>, quand vous ouvrez l'Aide ou les Nouveautés (et, pour la version téléchargée sur GitHub, la vérification quotidienne des mises à jour). Ces requêtes ne portent ni identifiant ni cookie.</span></li>
+  </ul>
+
+  <h2><span class="en">Permissions</span><span class="fr">Autorisations</span></h2>
+  <p><span class="en">Local Network lets the app find and reach your machines. Notifications (optional) tell you when a watched machine goes offline or comes back. On the Mac, Accessibility (optional) sends system shortcuts such as ⌘Tab to the remote Mac. Read-only access to your <code>~/.ssh</code> folder (optional, Mac) uses your existing keys and <code>known_hosts</code>; the app never writes there.</span><span class="fr">Le réseau local permet à l'app de trouver et de joindre vos machines. Les notifications (facultatives) vous préviennent quand une machine surveillée se déconnecte ou revient. Sur Mac, l'accessibilité (facultative) envoie au Mac distant les raccourcis système comme ⌘Tab. L'accès en lecture seule à votre dossier <code>~/.ssh</code> (facultatif, Mac) utilise vos clés et votre <code>known_hosts</code> ; l'app n'y écrit jamais.</span></p>
+
+  <h2><span class="en">Children</span><span class="fr">Enfants</span></h2>
+  <p><span class="en">RemoteDeck is a tool for administering computers and is not directed at children. It collects no data from anyone.</span><span class="fr">RemoteDeck est un outil d'administration d'ordinateurs et ne s'adresse pas aux enfants. Il ne collecte de données auprès de personne.</span></p>
+
+  <h2><span class="en">Changes and contact</span><span class="fr">Modifications et contact</span></h2>
+  <p><span class="en">Changes to this policy are published on this page. Questions: open an issue on <a href="https://github.com/vincentlauriat/RemoteDeck/issues">GitHub</a>. The source code is public, so every statement here can be checked.</span><span class="fr">Les modifications de cette politique sont publiées sur cette page. Pour toute question, ouvrez un ticket sur <a href="https://github.com/vincentlauriat/RemoteDeck/issues">GitHub</a>. Le code source est public : chaque affirmation de cette page peut être vérifiée.</span></p>
+</div></main>
+
+<footer><div class="wrap">
+  RemoteDeck · © 2026 Vincent Lauriat · <a href="./">vincentlauriat.github.io/RemoteDeck</a>
+</div></footer>
+
+<script>
+  var LANG_TAG={en:'en',fr:'fr'};
+  function setLang(l){
+    if(!LANG_TAG[l]) l='en';
+    document.body.classList.remove('lang-en','lang-fr','lang-zh');
+    document.body.classList.add('lang-'+l);
+    document.documentElement.lang=LANG_TAG[l];
+    document.querySelectorAll('.langtog button').forEach(function(b){
+      var on=b.dataset.lang===l;
+      b.classList.toggle('on',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+    try{localStorage.setItem('vl-lang',l)}catch(e){}
+  }
+  (function(){
+    var saved;try{saved=localStorage.getItem('vl-lang')}catch(e){}
+    var n=(navigator.language||'en').slice(0,2).toLowerCase();
+    setLang(saved||(n==='fr'?'fr':'en'));
+  })();
+</script>
+</body>
+</html>
