@@ -131,7 +131,9 @@ codesign --verify --strict --deep "$APP" || fail "codesign --verify failed"
 codesign -d --entitlements :- "$APP" 2>/dev/null > "$CHECK_DIR/entitlements.plist"
 security cms -D -i "$APP/embedded.mobileprovision" > "$CHECK_DIR/profile.plist" 2>/dev/null \
   || fail "cannot read embedded.mobileprovision"
-codesign -dvv "$APP" 2>&1 | grep -q '^Authority=Apple Distribution' \
+# Read the whole output first: `grep -q` stops early, and under pipefail codesign's SIGPIPE fails the check.
+SIGNING="$(codesign -dvv "$APP" 2>&1)"
+grep -q '^Authority=Apple Distribution' <<<"$SIGNING" \
   || fail "the app is not signed with an Apple Distribution identity"
 
 python3 -I - "$APP/Info.plist" "$CHECK_DIR/entitlements.plist" "$CHECK_DIR/profile.plist" \
