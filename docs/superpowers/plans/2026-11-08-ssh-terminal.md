@@ -4,7 +4,7 @@
 
 **Goal:** SSH machines in the Library whose Connect opens an integrated, Ghostty-like terminal tab, with key/password auth, host-key checks, local port forwards and file upload/download.
 
-**Architecture:** A new UI-free local package `SSHKit` wraps a pinned SSH library (connection, auth, shell channel, local forwards, SFTP) plus pure parsers (`known_hosts`, `ssh_config`, fingerprints). RemoteDeckCore gains `MachineKind.ssh` and schema V3. The app adds a sibling of `SessionModel`, `TerminalSessionModel`, managed by `SessionManager` next to the screen sessions and shown as a tab of the Session Window through a `TerminalSurface` backed by the engine chosen in Task 1.
+**Architecture:** A new UI-free local package `SSHKit` wraps a pinned SSH library (connection, auth, shell channel, local forwards, SFTP) plus pure parsers (`known_hosts`, `ssh_config`, fingerprints). DoItRemotelyCore gains `MachineKind.ssh` and schema V3. The app adds a sibling of `SessionModel`, `TerminalSessionModel`, managed by `SessionManager` next to the screen sessions and shown as a tab of the Session Window through a `TerminalSurface` backed by the engine chosen in Task 1.
 
 **Tech Stack:** Swift 6 (strict concurrency), macOS 15+, SwiftUI + AppKit, SwiftData/CloudKit, Keychain, SwiftPM local packages; SSH library and terminal engine chosen and pinned in Task 1.
 
@@ -227,12 +227,12 @@ git commit -m "docs: report the SSH library and terminal engine spike"
 
 ---
 
-### Task 7: RemoteDeckCore — `.ssh` kind, schema V3, Keychain accounts
+### Task 7: DoItRemotelyCore — `.ssh` kind, schema V3, Keychain accounts
 
 **Files:**
-- Modify: `Packages/RemoteDeckCore/Sources/RemoteDeckCore/ModelEnums.swift` (`MachineKind.ssh`, `SSHAuthMethod`, `SessionOutcome.hostKeyRejected`)
-- Create: `Packages/RemoteDeckCore/Sources/RemoteDeckCore/RemoteDeckSchemaV3.swift`, `PortForward.swift`
-- Modify: `RemoteDeckSchema.swift` (V3 current, stage V2 → V3 lightweight), `MachineValidator.swift`, `KeychainStore.swift` (`KeychainAccount` cases), `LibraryDeduplication.swift` (copy the new fields)
+- Modify: `Packages/DoItRemotelyCore/Sources/DoItRemotelyCore/ModelEnums.swift` (`MachineKind.ssh`, `SSHAuthMethod`, `SessionOutcome.hostKeyRejected`)
+- Create: `Packages/DoItRemotelyCore/Sources/DoItRemotelyCore/DoItRemotelySchemaV3.swift`, `PortForward.swift`
+- Modify: `DoItRemotelySchema.swift` (V3 current, stage V2 → V3 lightweight), `MachineValidator.swift`, `KeychainStore.swift` (`KeychainAccount` cases), `LibraryDeduplication.swift` (copy the new fields)
 - Test: `ModelTests.swift`, `SyncSchemaTests.swift`, `MachineValidatorTests.swift`, `KeychainStoreTests.swift`, `LibraryDeduplicationTests.swift`
 
 **Interfaces:**
@@ -260,7 +260,7 @@ git commit -m "docs: report the SSH library and terminal engine spike"
 @Test func dedupCopiesSSHFields()
 ```
 
-- [ ] **Step 2: Run** `cd Packages/RemoteDeckCore && swift test` — FAIL.  **Step 3: Implement.**  **Step 4: Run** — PASS; app build — `BUILD SUCCEEDED`.
+- [ ] **Step 2: Run** `cd Packages/DoItRemotelyCore && swift test` — FAIL.  **Step 3: Implement.**  **Step 4: Run** — PASS; app build — `BUILD SUCCEEDED`.
 - [ ] **Step 5: Commit** `feat(core): add the SSH machine kind and schema V3`
 
 ---
@@ -268,9 +268,9 @@ git commit -m "docs: report the SSH library and terminal engine spike"
 ### Task 8: App services — `~/.ssh` access, trusted host keys, credentials
 
 **Files:**
-- Create: `RemoteDeck/SSH/SSHFolderAccess.swift`, `RemoteDeck/SSH/TrustedHostKeys.swift`, `RemoteDeck/SSH/SSHCredentialResolver.swift`
-- Modify: `RemoteDeck/RemoteDeck.entitlements` (add `com.apple.security.files.bookmarks.app-scope`), `Scripts/release.sh` (entitlement check list), `RemoteDeck/Library/MachineLibraryModel.swift` (delete also removes `sshPrivateKey`/passphrase items and the machine's trusted keys), `RemoteDeck/Sync/LibrarySync.swift` (`LibraryMerger`) (dropped duplicates' `sshPrivateKey`/`sshKeyPassphrase` items copied to the survivor and read back before delete, as passwords), `RemoteDeck/Session/SessionModel.swift` (`SessionTarget` gains `sshAuth: SSHAuthMethod`, `sshKeyFileName: String?`, `portForwards: [PortForward]`)
-- Test: `RemoteDeckTests/SSHServicesTests.swift` (with `FakeSSHFolderAccess`, `InMemoryTrustedHostKeys`, `InMemorySSHSecrets` in `RemoteDeckTests/Fakes/`)
+- Create: `DoItRemotely/SSH/SSHFolderAccess.swift`, `DoItRemotely/SSH/TrustedHostKeys.swift`, `DoItRemotely/SSH/SSHCredentialResolver.swift`
+- Modify: `DoItRemotely/DoItRemotely.entitlements` (add `com.apple.security.files.bookmarks.app-scope`), `Scripts/release.sh` (entitlement check list), `DoItRemotely/Library/MachineLibraryModel.swift` (delete also removes `sshPrivateKey`/passphrase items and the machine's trusted keys), `DoItRemotely/Sync/LibrarySync.swift` (`LibraryMerger`) (dropped duplicates' `sshPrivateKey`/`sshKeyPassphrase` items copied to the survivor and read back before delete, as passwords), `DoItRemotely/Session/SessionModel.swift` (`SessionTarget` gains `sshAuth: SSHAuthMethod`, `sshKeyFileName: String?`, `portForwards: [PortForward]`)
+- Test: `DoItRemotelyTests/SSHServicesTests.swift` (with `FakeSSHFolderAccess`, `InMemoryTrustedHostKeys`, `InMemorySSHSecrets` in `DoItRemotelyTests/Fakes/`)
 
 **Interfaces:**
 - Consumes: `KnownHosts`, `SSHHostKey`, `SSHPrivateKey`, `SSHCredentials` (SSHKit); `KeychainAccount` cases, `SSHAuthMethod` (Task 7).
@@ -299,7 +299,7 @@ func testDeleteMachineRemovesSSHSecretsAndTrust()
 func testMergeCopiesImportedKeyToSurvivor()
 ```
 
-- [ ] **Step 2: Run** the hosted test command with `-only-testing:RemoteDeckTests/SSHServicesTests` — FAIL.  **Step 3: Implement.**  **Step 4: Run** — PASS.
+- [ ] **Step 2: Run** the hosted test command with `-only-testing:DoItRemotelyTests/SSHServicesTests` — FAIL.  **Step 3: Implement.**  **Step 4: Run** — PASS.
 - [ ] **Step 5: Commit** `feat(ssh): add ~/.ssh access, trusted host keys and credential resolution`
 
 ---
@@ -307,9 +307,9 @@ func testMergeCopiesImportedKeyToSurvivor()
 ### Task 9: TerminalSessionModel, SessionManager integration and the terminal view
 
 **Files:**
-- Create: `RemoteDeck/SSH/SSHSessionConnection.swift` (protocol + `SSHConnection` conformance), `RemoteDeck/SSH/TerminalSessionModel.swift`, `RemoteDeck/SSH/TerminalSurface.swift` (protocol + the Task 1 engine adapter), `RemoteDeck/SSH/TerminalOutputCoalescer.swift`, `RemoteDeck/Views/TerminalSessionView.swift`, `RemoteDeck/Views/HostKeySheet.swift`, `RemoteDeck/Views/PassphraseSheet.swift`
-- Modify: `RemoteDeck/Session/SessionManager.swift` (terminals beside sessions), `RemoteDeck/Views/SessionWindowView.swift` (choose the view by kind), `RemoteDeck/Library/SessionLauncher` call sites (Library, Menu Bar Extra, History Reconnect), `RemoteDeck/Localization/Strings.swift`, `RemoteDeck/Localization/Localization.swift` (`AppSettings.terminalOptionAsMeta`, `terminalFontSize`)
-- Test: `RemoteDeckTests/TerminalSessionModelTests.swift`, `RemoteDeckTests/TerminalSessionResilienceTests.swift`, `RemoteDeckTests/Fakes/FakeSSHSessionConnection.swift`, `RemoteDeckTests/Fakes/FakeTerminalSurface.swift`
+- Create: `DoItRemotely/SSH/SSHSessionConnection.swift` (protocol + `SSHConnection` conformance), `DoItRemotely/SSH/TerminalSessionModel.swift`, `DoItRemotely/SSH/TerminalSurface.swift` (protocol + the Task 1 engine adapter), `DoItRemotely/SSH/TerminalOutputCoalescer.swift`, `DoItRemotely/Views/TerminalSessionView.swift`, `DoItRemotely/Views/HostKeySheet.swift`, `DoItRemotely/Views/PassphraseSheet.swift`
+- Modify: `DoItRemotely/Session/SessionManager.swift` (terminals beside sessions), `DoItRemotely/Views/SessionWindowView.swift` (choose the view by kind), `DoItRemotely/Library/SessionLauncher` call sites (Library, Menu Bar Extra, History Reconnect), `DoItRemotely/Localization/Strings.swift`, `DoItRemotely/Localization/Localization.swift` (`AppSettings.terminalOptionAsMeta`, `terminalFontSize`)
+- Test: `DoItRemotelyTests/TerminalSessionModelTests.swift`, `DoItRemotelyTests/TerminalSessionResilienceTests.swift`, `DoItRemotelyTests/Fakes/FakeSSHSessionConnection.swift`, `DoItRemotelyTests/Fakes/FakeTerminalSurface.swift`
 
 **Interfaces:**
 - Consumes: Tasks 4, 7, 8; `SessionClock`, `SessionResilience`, `ReachabilityClock`, `MachinePasswordStore`, `SessionTarget`, `SessionModel.WaitReason`, `SessionRecord` (existing).
@@ -349,10 +349,10 @@ func testAutomaticAttemptWithChangedHostKeyBlocks()                           //
 func testNoPublicInternetSheetForSSH()
 ```
 
-- [ ] **Step 3: Run** `-only-testing:RemoteDeckTests/TerminalSessionModelTests -only-testing:RemoteDeckTests/TerminalSessionResilienceTests` — FAIL.
+- [ ] **Step 3: Run** `-only-testing:DoItRemotelyTests/TerminalSessionModelTests -only-testing:DoItRemotelyTests/TerminalSessionResilienceTests` — FAIL.
 - [ ] **Step 4: Implement the model, connection protocol and SessionManager changes.** Follow `SessionModel`'s rules: generation token checked after every await, `suspend` bumps the generation before teardown, automatic attempts read secrets with `allowsInteraction: false`, close order = stop forwards → close shell → `close()`.
 - [ ] **Step 5: Run** — PASS.
-- [ ] **Step 6: Terminal view (waits for Vincent's go on the Task 1 report).** `TerminalSessionView` hosts `surface.view` via `NSViewRepresentable`, overlays like the screen session (connecting / reconnecting / waiting for network), presents `HostKeySheet` (host, port, algorithm, `fingerprintSHA256`, Trust / Cancel) and `PassphraseSheet` (secure field, "Remember in Keychain", Connect / Cancel). Changed-key banner: both fingerprints, the text that the server's identity changed, a "Remove from RemoteDeck's trusted keys…" action in the Machine Editor only (not in the banner). App shortcuts keep priority (⌘1…⌘9, ⌘W, ⌘Y, ⌘?), everything else goes to the surface; ⌘C/⌘V copy/paste; ⌘+/⌘− font size stored in `terminalFontSize` (default: Ghostty's default size from Task 1's report); dark/light from the effective appearance; `terminalOptionAsMeta` toggle in Settings. OSC 52 ignored.
+- [ ] **Step 6: Terminal view (waits for Vincent's go on the Task 1 report).** `TerminalSessionView` hosts `surface.view` via `NSViewRepresentable`, overlays like the screen session (connecting / reconnecting / waiting for network), presents `HostKeySheet` (host, port, algorithm, `fingerprintSHA256`, Trust / Cancel) and `PassphraseSheet` (secure field, "Remember in Keychain", Connect / Cancel). Changed-key banner: both fingerprints, the text that the server's identity changed, a "Remove from Do It Remotely's trusted keys…" action in the Machine Editor only (not in the banner). App shortcuts keep priority (⌘1…⌘9, ⌘W, ⌘Y, ⌘?), everything else goes to the surface; ⌘C/⌘V copy/paste; ⌘+/⌘− font size stored in `terminalFontSize` (default: Ghostty's default size from Task 1's report); dark/light from the effective appearance; `terminalOptionAsMeta` toggle in Settings. OSC 52 ignored.
 - [ ] **Step 7: Build and look.** App build; launch `-LibraryDemo ssh` (Task 13 adds it — until then a local `sshd` session) and take a capture of light and dark mode with `screencapture -l <window id>`; Read the PNG.
 - [ ] **Step 8: Commit** `feat(ssh): add terminal sessions in the Session Window`
 
@@ -361,9 +361,9 @@ func testNoPublicInternetSheetForSSH()
 ### Task 10: Machine Editor for SSH machines
 
 **Files:**
-- Modify: `RemoteDeck/Library/MachineEditorModel.swift`, `RemoteDeck/Views/MachineEditorView.swift`, `RemoteDeck/Library/LibraryServices.swift` (`SSHConnectionTester`), `RemoteDeck/Views/MachineRowView.swift` / `MachineDetailView.swift` (kind icon `terminal`), `Strings.swift`
-- Create: `RemoteDeck/Views/SSHConfigImportSheet.swift`
-- Test: `RemoteDeckTests/MachineEditorSSHTests.swift`
+- Modify: `DoItRemotely/Library/MachineEditorModel.swift`, `DoItRemotely/Views/MachineEditorView.swift`, `DoItRemotely/Library/LibraryServices.swift` (`SSHConnectionTester`), `DoItRemotely/Views/MachineRowView.swift` / `MachineDetailView.swift` (kind icon `terminal`), `Strings.swift`
+- Create: `DoItRemotely/Views/SSHConfigImportSheet.swift`
+- Test: `DoItRemotelyTests/MachineEditorSSHTests.swift`
 
 **Interfaces:**
 - Consumes: Tasks 7, 8; existing `MachineEditorModel` save path (Keychain first, then store).
@@ -391,8 +391,8 @@ func testForwardValidationErrorsShown()
 ### Task 11: Port forwards at run time
 
 **Files:**
-- Modify: `RemoteDeck/SSH/TerminalSessionModel.swift` (forward lifecycle), `RemoteDeck/Views/TerminalSessionView.swift` (toolbar menu), `RemoteDeck/RemoteDeck.entitlements` (`com.apple.security.network.server`), `Scripts/release.sh` (entitlement list), `Strings.swift`
-- Test: `RemoteDeckTests/TerminalForwardTests.swift`
+- Modify: `DoItRemotely/SSH/TerminalSessionModel.swift` (forward lifecycle), `DoItRemotely/Views/TerminalSessionView.swift` (toolbar menu), `DoItRemotely/DoItRemotely.entitlements` (`com.apple.security.network.server`), `Scripts/release.sh` (entitlement list), `Strings.swift`
+- Test: `DoItRemotelyTests/TerminalForwardTests.swift`
 
 **Interfaces:**
 - Consumes: `LocalForwarding` (Task 9), `PortForward` (Task 7).
@@ -415,9 +415,9 @@ func testOpenInBrowserURL()                       // "http://localhost:8080"
 ### Task 12: File upload and download
 
 **Files:**
-- Create: `RemoteDeck/SSH/FileTransferModel.swift`, `RemoteDeck/Views/FileTransferSheet.swift`
+- Create: `DoItRemotely/SSH/FileTransferModel.swift`, `DoItRemotely/Views/FileTransferSheet.swift`
 - Modify: `TerminalSessionView.swift` (drop target, menu items "Upload File…" ⌘U, "Download File…" ⇧⌘D — **(Claude's call)**, check against existing menus), `Strings.swift`
-- Test: `RemoteDeckTests/FileTransferModelTests.swift`
+- Test: `DoItRemotelyTests/FileTransferModelTests.swift`
 
 **Interfaces:**
 - Consumes: `FileTransferring` (Task 9).
@@ -442,10 +442,10 @@ func testCancelStopsTransfer()
 ### Task 13: Demo mode, docs, live checklist
 
 **Files:**
-- Modify: `RemoteDeck/Library/LibraryDemo.swift` (mode `ssh`: one "Raspberry" SSH machine with two forwards, fake connection printing a scripted login banner and prompt, fake host-key prompt on first Connect, fake transfer), `CLAUDE.md` (Commands: `-LibraryDemo ssh`, SSHKit test command; Architecture: SSHKit and Terminal sessions bullets), `README.md` (features), `docs/index.html` (EN/FR feature line), `PRD.md`, `TRD.md`, `AppFlow.md`, `DesignBrief.md`, `BackendSchema.md`, `ImplementationPlan.md` (status lines of T7.x)
-- Test: `RemoteDeckTests/LibraryDemoTests.swift` (ssh mode never builds a real `SSHConnection`)
+- Modify: `DoItRemotely/Library/LibraryDemo.swift` (mode `ssh`: one "Raspberry" SSH machine with two forwards, fake connection printing a scripted login banner and prompt, fake host-key prompt on first Connect, fake transfer), `CLAUDE.md` (Commands: `-LibraryDemo ssh`, SSHKit test command; Architecture: SSHKit and Terminal sessions bullets), `README.md` (features), `docs/index.html` (EN/FR feature line), `PRD.md`, `TRD.md`, `AppFlow.md`, `DesignBrief.md`, `BackendSchema.md`, `ImplementationPlan.md` (status lines of T7.x)
+- Test: `DoItRemotelyTests/LibraryDemoTests.swift` (ssh mode never builds a real `SSHConnection`)
 
 - [ ] **Step 1: Write the failing test** `testSSHDemoUsesFakeConnectionOnly`. **Step 2: Run** — FAIL. **Step 3: Implement the mode.** **Step 4: Run** — PASS.
-- [ ] **Step 5: Run every suite**: `swift test` in RFBKit, RemoteDeckCore, ClaudeKit, SSHKit; hosted `xcodebuild … test`. Expected: all green; record counts in `ImplementationPlan.md`.
+- [ ] **Step 5: Run every suite**: `swift test` in RFBKit, DoItRemotelyCore, ClaudeKit, SSHKit; hosted `xcodebuild … test`. Expected: all green; record counts in `ImplementationPlan.md`.
 - [ ] **Step 6: Live checklist for Vincent** (in ImplementationPlan T7 status): `raspcorse` with the key in `~/.ssh` (grant once), import from `~/.ssh/config`, the Azure VM direct and over Tailscale (two entries, each trusts once), `htop`/`vim`/`tmux`, AZERTY ⌥ characters and ⌥-as-Meta, a forward to the Pi's web UI opened in the browser, `scp`-equivalent upload of a config file, sleep/wake mid-session, a changed host key (edit the trusted fingerprint to provoke it), the CloudKit schema V3 deployed to Production before release (CloudKit Console), every Mac updated before adding SSH machines.
 - [ ] **Step 7: Commit** `docs: document SSH machines and add the ssh demo mode`

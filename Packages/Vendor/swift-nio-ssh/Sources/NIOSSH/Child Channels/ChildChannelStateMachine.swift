@@ -1,4 +1,4 @@
-// Modified for RemoteDeck (see Packages/Vendor/PATCHES.md).
+// Modified for Do It Remotely (see Packages/Vendor/PATCHES.md).
 //===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftNIO open source project
@@ -376,7 +376,7 @@ extension ChildChannelStateMachine {
             self.state = .halfClosedLocal(channelID: channelID)
 
         case .halfClosedRemote(channelID: let channelID):
-            // RemoteDeck patch (see Packages/Vendor/PATCHES.md): upstream had `.halfClosedLocal` here
+            // Do It Remotely patch (see Packages/Vendor/PATCHES.md): upstream had `.halfClosedLocal` here
             // and refused `.halfClosedRemote`, the reverse of `receiveChannelEOF`. RFC 4254 §5.3 lets
             // each side send its EOF on its own; it is a second EOF of ours that is out of sequence.
             precondition(message.recipientChannel == channelID.peerChannelID)

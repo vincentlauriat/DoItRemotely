@@ -1,4 +1,4 @@
-// Added for RemoteDeck (see Packages/Vendor/PATCHES.md).
+// Added for Do It Remotely (see Packages/Vendor/PATCHES.md).
 //===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftNIO open source project
@@ -87,7 +87,7 @@ private final class ByteCounter: ChannelInboundHandler {
 }
 
 /// RFC 4253 §7: between sending KEXINIT and sending NEWKEYS a party sends no connection-layer
-/// message. swift-nio-ssh refused them (`protocolViolation`); the RemoteDeck patch queues them in
+/// message. swift-nio-ssh refused them (`protocolViolation`); the Do It Remotely patch queues them in
 /// `NIOSSHHandler` and writes them, in order, right after our NEWKEYS.
 final class RekeyChannelMessageQueueTests: XCTestCase {
     /// Where the re-key stands while the test writes.

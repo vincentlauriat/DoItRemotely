@@ -1,15 +1,15 @@
 #!/usr/bin/env swift
-// Draws RemoteDeck's app icon (modeled on MarkdownViewer's Scripts/make-icon.swift): a macOS
+// Draws Do It Remotely's app icon (modeled on MarkdownViewer's Scripts/make-icon.swift): a macOS
 // Big Sur+ rounded square (inset to the 824/1024 grid with a soft drop shadow) in deep blue, holding
 // a remote screen: a display with a teal-to-blue desktop, a pointer on it and a short stand.
 //
 // Usage:
 //   ./Scripts/make-icon.swift preview <output.png>   one 1024 x 1024 render, to look at
 //   ./Scripts/make-icon.swift all [<appiconset dir>]  every macOS size + Contents.json
-//                                                     (default: RemoteDeck/Assets.xcassets/AppIcon.appiconset)
+//                                                     (default: DoItRemotely/Assets.xcassets/AppIcon.appiconset)
 //   ./Scripts/make-icon.swift ios [<appiconset dir>]  the iOS app's single 1024 icon (T10.3): the same art
 //                                                     full bleed (iOS masks the corners), opaque, no alpha
-//                                                     (default: RemoteDeckMobile/Assets.xcassets/AppIcon.appiconset)
+//                                                     (default: DoItRemotelyMobile/Assets.xcassets/AppIcon.appiconset)
 //
 // Each PNG is drawn into a bitmap of exactly the target pixel size (never lockFocus, whose size
 // follows the screen's backing scale).
@@ -170,7 +170,7 @@ case "preview":
 case "all":
     let root = URL(fileURLWithPath: args[0]).deletingLastPathComponent().deletingLastPathComponent()
     let dir = args.count >= 3 ? URL(fileURLWithPath: args[2])
-        : root.appendingPathComponent("RemoteDeck/Assets.xcassets/AppIcon.appiconset")
+        : root.appendingPathComponent("DoItRemotely/Assets.xcassets/AppIcon.appiconset")
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     var images: [[String: String]] = []
     for slot in slots {
@@ -187,7 +187,7 @@ case "all":
 case "ios":
     let root = URL(fileURLWithPath: args[0]).deletingLastPathComponent().deletingLastPathComponent()
     let dir = args.count >= 3 ? URL(fileURLWithPath: args[2])
-        : root.appendingPathComponent("RemoteDeckMobile/Assets.xcassets/AppIcon.appiconset")
+        : root.appendingPathComponent("DoItRemotelyMobile/Assets.xcassets/AppIcon.appiconset")
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     try renderIcon(pixels: 1024, fullBleed: true).write(to: dir.appendingPathComponent("icon_ios_1024.png"))
     let json: [String: Any] = [

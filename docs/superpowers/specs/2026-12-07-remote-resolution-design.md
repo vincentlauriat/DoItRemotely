@@ -2,13 +2,13 @@
 
 Date: 2026-12-07. Status: design, being implemented (Step 11). Asked by Vincent: working on minim6 (Mac
 mini M6) from a "normal" Mac or the iPhone Duo is close to impossible, its screen is too large. He chose
-"l'option d'adaptation": RemoteDeck switches the remote Mac's display mode for the session and puts it
+"l'option d'adaptation": Do It Remotely switches the remote Mac's display mode for the session and puts it
 back afterwards. Every other choice below is marked **(my call)**.
 
 ## The problem, measured
 
 minim6 drives an LG HDR DQHD 49" at **5120×1440, 32:9**, no HiDPI (`displayplacer list`, 2026-12-07,
-fixture `Packages/RemoteDeckCore/Tests/RemoteDeckCoreTests/Fixtures/displayplacer-minim6.txt`). In "Fit to
+fixture `Packages/DoItRemotelyCore/Tests/DoItRemotelyCoreTests/Fixtures/displayplacer-minim6.txt`). In "Fit to
 window" on a 1512×945-point MacBook window the desktop becomes a 1512×425 strip: text about 30 % of its
 size. "Actual size" means scrolling a desktop three times wider than the window. The aspect ratio is the
 problem as much as the pixel count, so the mode is chosen for the client's **shape**, not only its size.
@@ -38,18 +38,18 @@ it closes **(my call)**, which works either way. RFBKit already handles DesktopS
 2. On a user-started connection: over SSH, wake the remote display, read its modes, pick the mode that
    best fits the client's viewport, apply it, then open the RFB session as today.
 3. On window close: restore the original mode over SSH. On ⌘Q: the same, with termination delayed at
-   most 5 s. If RemoteDeck dies first: the next connect of that machine keeps the original it already
+   most 5 s. If Do It Remotely dies first: the next connect of that machine keeps the original it already
    holds, and the app retries pending restores at launch.
 4. The adaptation never blocks the screen session: any failure connects anyway at the current
    resolution and says why in the session window.
-5. The choice of mode and the parsing are pure code in RemoteDeckCore, so the iOS app (Step 10) reuses
+5. The choice of mode and the parsing are pure code in DoItRemotelyCore, so the iOS app (Step 10) reuses
    them with its own viewport.
 
 ## Non-goals (v1)
 
 - A virtual display (`CGVirtualDisplay`, BetterDisplay): needs a helper installed and running on the
   remote Mac, and Apple's server's choice of display is not documented **(my call)**.
-- Installing `displayplacer`: RemoteDeck reports "displayplacer not found" with the Homebrew command.
+- Installing `displayplacer`: Do It Remotely reports "displayplacer not found" with the Homebrew command.
 - Re-adapting when the client window is resized during the session (the toolbar's "Adapt again" can come
   later once DesktopSize on Apple's server is checked).
 - Remote Macs with several displays: only the **main** display (`Origin: (0,0) - main display`) changes.
@@ -58,7 +58,7 @@ it closes **(my call)**, which works either way. RFBKit already handles DesktopS
 - Asking for new SSH credentials on the Mac machine: the option points to an SSH machine of the Library
   **(my call)**; a missing or untrusted host key fails with "open the SSH machine once to trust its key".
 
-## Mode choice (pure, `RemoteResolution`, RemoteDeckCore)
+## Mode choice (pure, `RemoteResolution`, DoItRemotelyCore)
 
 Input: the parsed modes of the main display, its current mode, and the client viewport in points
 (`width`, `height`) with its backing scale.
@@ -79,7 +79,7 @@ the iPhone Duo unfolded (Step 10) gets the same treatment from its scene size.
 **Viewport (my call):** the visible frame of the screen the session window is on, minus the session
 toolbar (52 pt): the size the window has when zoomed, which is how a remote desktop is used.
 
-## Remote commands (`DisplayPlacerScript`, RemoteDeckCore, pure string building)
+## Remote commands (`DisplayPlacerScript`, DoItRemotelyCore, pure string building)
 
 One SSH `exec` per step, POSIX `sh`, every value quoted, nothing interpolated from the server's output
 except the parsed, validated numbers and the persistent id (`[0-9A-F-]{36}` checked):
@@ -148,7 +148,7 @@ scripted output and exit status).
 
 ## Tests
 
-- RemoteDeckCore: `DisplayPlacerListParserTests` (the minim6 fixture, an asleep list, a two-display list,
+- DoItRemotelyCore: `DisplayPlacerListParserTests` (the minim6 fixture, an asleep list, a two-display list,
   garbage), `RemoteResolutionTests` (the table above, ties, nothing fits, current = pick),
   `DisplayPlacerScriptTests` (quoting, id validation), schema V4 migration + `SyncSchemaTests`.
 - SSHKit: `SSHExecTests` (stdout/stderr/exit status, cap, timeout).

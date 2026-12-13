@@ -32,7 +32,7 @@ extension SSHConnection {
                 }
             }
             created.futureResult.flatMap { child in
-                accepted.futureResult.flatMap { RemoteDeckSFTP.attachClient(to: child) }
+                accepted.futureResult.flatMap { DoItRemotelySFTP.attachClient(to: child) }
             }.cascade(to: ready)
             let timer = loop.scheduleTask(in: TimeAmount(SSHFileTransfer.openTimeout)) {
                 ready.fail(SSHError.timedOut)

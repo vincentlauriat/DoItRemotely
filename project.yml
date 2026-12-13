@@ -1,4 +1,4 @@
-name: RemoteDeck
+name: DoItRemotely
 options:
   bundleIdPrefix: fr.vincentlauriat
   deploymentTarget:
@@ -8,8 +8,8 @@ options:
 packages:
   RFBKit:
     path: Packages/RFBKit
-  RemoteDeckCore:
-    path: Packages/RemoteDeckCore
+  DoItRemotelyCore:
+    path: Packages/DoItRemotelyCore
   ClaudeKit:
     path: Packages/ClaudeKit
   # SSH machines (Step 7). Its SSH library (Citadel, swift-nio-ssh) is vendored and patched under
@@ -18,7 +18,7 @@ packages:
     path: Packages/SSHKit
   # The SSH terminal's engine: libghostty-vt 1.0.0 (prebuilt XCFramework, pinned by URL and SHA-256 in
   # its manifest) behind a thin Swift module, GhosttyEngine. Linked by the app only: the test bundle
-  # reaches it through `@testable import RemoteDeck` (a second copy of the static library would
+  # reaches it through `@testable import DoItRemotely` (a second copy of the static library would
   # duplicate its globals).
   GhosttyVT:
     path: Packages/GhosttyVT
@@ -30,54 +30,54 @@ packages:
 
 # Explicit scheme (otherwise xcodegen generates none → scheme lost on every regeneration).
 schemes:
-  RemoteDeckMobile:
+  DoItRemotelyMobile:
     build:
       targets:
-        RemoteDeckMobile: all
+        DoItRemotelyMobile: all
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - RemoteDeckMobileTests
-  RemoteDeckAppStore:
+        - DoItRemotelyMobileTests
+  DoItRemotelyAppStore:
     build:
       targets:
-        RemoteDeckAppStore: all
+        DoItRemotelyAppStore: all
     run:
       config: Release
     archive:
       config: Release
-  RemoteDeck:
+  DoItRemotely:
     build:
       targets:
-        RemoteDeck: all
+        DoItRemotely: all
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - RemoteDeckTests
+        - DoItRemotelyTests
         - package: RFBKit/RFBKitTests
-        - package: RemoteDeckCore/RemoteDeckCoreTests
+        - package: DoItRemotelyCore/DoItRemotelyCoreTests
         - package: ClaudeKit/ClaudeKitTests
         - package: SSHKit/SSHKitTests
         - package: GhosttyVT/GhosttyEngineTests
 
 targets:
-  RemoteDeck:
+  DoItRemotely:
     type: application
     platform: macOS
     deploymentTarget: "15.0"
     sources:
-      - path: RemoteDeck
+      - path: DoItRemotely
         excludes:
           - "**/*.entitlements"
           - "Info.plist"
           - "**/.omc/**"   # agent hook state written in the working directory, never a resource
     dependencies:
       - package: RFBKit
-      - package: RemoteDeckCore
+      - package: DoItRemotelyCore
       - package: ClaudeKit
       - package: SSHKit
       - package: GhosttyVT
@@ -85,23 +85,23 @@ targets:
       - package: Sparkle
     settings:
       base:
-        PRODUCT_NAME: RemoteDeck
-        # The name people see (store, Dock, menu, Home Screen): "RemoteDeck" is taken on the U.S. store.
+        PRODUCT_NAME: Do It Remotely
+        # The name people see (store, Dock, menu, Home Screen): "RemoteDeck", the former name, is taken on the U.S. store.
         APP_DISPLAY_NAME: Do It Remotely
-        # Same module name in every config (Debug's product is "RemoteDeck Dev"),
-        # so tests can `@testable import RemoteDeck`.
-        PRODUCT_MODULE_NAME: RemoteDeck
+        # Same module name in every config (Debug's product is "Do It Remotely Dev"),
+        # so tests can `@testable import DoItRemotely`.
+        PRODUCT_MODULE_NAME: DoItRemotely
         PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck
         ENABLE_HARDENED_RUNTIME: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "6.0"
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "6"
+        CURRENT_PROJECT_VERSION: "7"
         MACOSX_DEPLOYMENT_TARGET: "15.0"
         # One file for both configurations: `aps-environment` development, as the Development profile
         # that signs Debug builds and Release archives grants; `-exportArchive` (developer-id) rewrites
         # it and the iCloud environment to production (Scripts/release.sh checks both).
-        CODE_SIGN_ENTITLEMENTS: RemoteDeck/RemoteDeck.entitlements
+        CODE_SIGN_ENTITLEMENTS: DoItRemotely/DoItRemotely.entitlements
         # iCloud Sync (T4.3): automatic signing on Vincent's team, so Xcode provisions the App IDs
         # (iCloud/CloudKit, push, keychain sharing) and the container iCloud.fr.vincentlauriat.remotedeck
         # (one for both apps; Debug uses CloudKit's Development environment, Release Production).
@@ -113,10 +113,10 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.dev
-          PRODUCT_NAME: RemoteDeck Dev
+          PRODUCT_NAME: Do It Remotely Dev
           APP_DISPLAY_NAME: Do It Remotely Dev
     info:
-      path: RemoteDeck/Info.plist
+      path: DoItRemotely/Info.plist
       properties:
         CFBundleName: $(APP_DISPLAY_NAME)
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
@@ -137,65 +137,64 @@ targets:
         # value, or every installed copy rejects all later updates (see Scripts/release.sh header).
         # The updater only starts in a Release build, never under XCTest, -LibraryDemo or -FramebufferDebug
         # (AppUpdater); Debug builds never start it.
-        SUFeedURL: "https://raw.githubusercontent.com/vincentlauriat/RemoteDeck/main/appcast.xml"
+        SUFeedURL: "https://raw.githubusercontent.com/vincentlauriat/DoItRemotely/main/appcast.xml"
         SUPublicEDKey: "zMdb1qKvrTXX6nYkToyWzl8IGNYyXUMBEH5xKMtL2nw=" # gitleaks:allow (Sparkle public key)
         SUEnableAutomaticChecks: true
         SUScheduledCheckInterval: 86400
         SUAutomaticallyUpdate: false
         # Sandboxed app (Sparkle › Sandboxing): the Installer XPC service installs outside the
-        # sandbox; it needs the -spks / -spki mach-lookup exceptions in RemoteDeck.entitlements. No
+        # sandbox; it needs the -spks / -spki mach-lookup exceptions in DoItRemotely.entitlements. No
         # Downloader service: network.client is already granted.
         SUEnableInstallerLauncherService: true
 
   # Mac App Store build of the Mac app (same sources, same bundle id, same version). The App Store
   # updates it, so it has no Sparkle: no package, no SU* keys, no mach-lookup exceptions, and the
   # APP_STORE condition compiles the updater out (Updates/AppUpdater.swift). The Developer ID DMG
-  # (target RemoteDeck, Scripts/release.sh) keeps Sparkle. Archived and uploaded by
-  # Scripts/release-mac-appstore.sh into its own derived data: both targets produce "RemoteDeck.app"
-  # from the module RemoteDeck, so never build them both into one DerivedData ("Multiple commands produce").
+  # (target DoItRemotely, Scripts/release.sh) keeps Sparkle. Archived and uploaded by
+  # Scripts/release-mac-appstore.sh into its own derived data: both targets produce "Do It Remotely.app"
+  # from the module DoItRemotely, so never build them both into one DerivedData ("Multiple commands produce").
   # Bump MARKETING_VERSION / CURRENT_PROJECT_VERSION in both targets together.
-  RemoteDeckAppStore:
+  DoItRemotelyAppStore:
     type: application
     platform: macOS
     deploymentTarget: "15.0"
     sources:
-      - path: RemoteDeck
+      - path: DoItRemotely
         excludes:
           - "**/*.entitlements"
           - "Info.plist"
           - "**/.omc/**"
     dependencies:
       - package: RFBKit
-      - package: RemoteDeckCore
+      - package: DoItRemotelyCore
       - package: ClaudeKit
       - package: SSHKit
       - package: GhosttyVT
         product: GhosttyEngine
     settings:
       base:
-        # The App Store installs "Do It Remotely.app" (the store name); the module stays RemoteDeck.
-        # The DMG target keeps RemoteDeck.app so Sparkle updates replace the same bundle.
+        # Same product name as the DMG target ("Do It Remotely.app"), module DoItRemotely.
         PRODUCT_NAME: Do It Remotely
         APP_DISPLAY_NAME: Do It Remotely
-        PRODUCT_MODULE_NAME: RemoteDeck
+        PRODUCT_MODULE_NAME: DoItRemotely
         PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) APP_STORE"
         ENABLE_HARDENED_RUNTIME: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_VERSION: "6.0"
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "6"
+        CURRENT_PROJECT_VERSION: "7"
         MACOSX_DEPLOYMENT_TARGET: "15.0"
-        CODE_SIGN_ENTITLEMENTS: AppStoreMac/RemoteDeck.entitlements
+        CODE_SIGN_ENTITLEMENTS: AppStoreMac/DoItRemotely.entitlements
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: Apple Development
         DEVELOPMENT_TEAM: KFLACS69T9
       configs:
-        # As the RemoteDeck target: a Debug build is "RemoteDeck Dev" with the .dev bundle id, so it never
+        # As the Do It Remotely target: a Debug build is "Do It Remotely Dev" with the .dev bundle id, so it never
         # touches the real container, Keychain service or library. Releases archive Release only.
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.dev
-          PRODUCT_NAME: RemoteDeck Dev
+          PRODUCT_NAME: Do It Remotely Dev
           APP_DISPLAY_NAME: Do It Remotely Dev
     info:
       path: AppStoreMac/Info.plist
@@ -216,28 +215,28 @@ targets:
         ITSAppUsesNonExemptEncryption: false
 
   # iOS / iPadOS app (Step 10, docs/superpowers/specs/2026-12-07-ios-duo-design.md). It compiles the
-  # platform-free folders of RemoteDeck/ (models, services, localization) plus RemoteDeckMobile/.
+  # platform-free folders of DoItRemotely/ (models, services, localization) plus DoItRemotelyMobile/.
   # macOS-only code stays out by path: the AppKit views and windows, the updater, and every file
   # named `*+macOS.swift` (the AppKit side of a seam whose protocol is shared).
-  RemoteDeckMobile:
+  DoItRemotelyMobile:
     type: application
     platform: iOS
     deploymentTarget: "26.0"
     sources:
-      - path: RemoteDeckMobile
+      - path: DoItRemotelyMobile
         excludes:
           - "Info.plist"
           - "**/*.entitlements"
           - "**/.omc/**"
-      - path: RemoteDeck
+      - path: DoItRemotely
         excludes:
           - "**/*.entitlements"
           - "Info.plist"
           - "Assets.xcassets"
           - "**/.omc/**"
-          - "RemoteDeckApp.swift"
+          - "DoItRemotelyApp.swift"
           # Views shared with iOS: the rest of Views/ is the macOS window layout (T10.3 keeps its own
-          # iOS screens in RemoteDeckMobile/Views).
+          # iOS screens in DoItRemotelyMobile/Views).
           - "Views/LibraryView.swift"
           - "Views/SessionWindowView.swift"
           - "Views/TerminalSessionView.swift"
@@ -256,21 +255,21 @@ targets:
           - "SSH/TerminalView.swift"
     dependencies:
       - package: RFBKit
-      - package: RemoteDeckCore
+      - package: DoItRemotelyCore
       - package: ClaudeKit
       - package: SSHKit
       - package: GhosttyVT
         product: GhosttyEngine
     settings:
       base:
-        PRODUCT_NAME: RemoteDeck
-        # The name people see (store, Dock, menu, Home Screen): "RemoteDeck" is taken on the U.S. store.
+        PRODUCT_NAME: Do It Remotely
+        # The name people see (store, Dock, menu, Home Screen): "RemoteDeck", the former name, is taken on the U.S. store.
         APP_DISPLAY_NAME: Do It Remotely
-        PRODUCT_MODULE_NAME: RemoteDeckMobile
+        PRODUCT_MODULE_NAME: DoItRemotelyMobile
         PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck
         SWIFT_VERSION: "6.0"
         MARKETING_VERSION: "1.2.0"
-        CURRENT_PROJECT_VERSION: "6"
+        CURRENT_PROJECT_VERSION: "7"
         IPHONEOS_DEPLOYMENT_TARGET: "26.0"
         TARGETED_DEVICE_FAMILY: "1,2"
         # libghostty-vt's XCFramework has no x86_64 Simulator slice (ios-arm64-simulator only): the
@@ -283,15 +282,15 @@ targets:
         DEVELOPMENT_TEAM: KFLACS69T9
         # The Mac's container, push and keychain group (TRD › Sync): the library, passwords and SSH keys
         # reach the iPhone through the same iCloud container and synchronizable keychain items.
-        CODE_SIGN_ENTITLEMENTS: RemoteDeckMobile/RemoteDeckMobile.entitlements
+        CODE_SIGN_ENTITLEMENTS: DoItRemotelyMobile/DoItRemotelyMobile.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.dev
-          PRODUCT_NAME: RemoteDeck Dev
+          PRODUCT_NAME: Do It Remotely Dev
           APP_DISPLAY_NAME: Do It Remotely Dev
     info:
-      path: RemoteDeckMobile/Info.plist
+      path: DoItRemotelyMobile/Info.plist
       properties:
         CFBundleName: $(APP_DISPLAY_NAME)
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
@@ -313,9 +312,9 @@ targets:
           - _net-assistant._udp
         NSLocalNetworkUsageDescription: "Do It Remotely looks for Macs with Screen Sharing or Remote Management on your local network, and connects to the machines you add."
         # iCloud Sync on iOS (T10.3, `CloudSyncEntitlement`): YES in a signed build, which always carries
-        # RemoteDeckMobile.entitlements; NO when built with CODE_SIGNING_ALLOWED=NO (no entitlements,
+        # DoItRemotelyMobile.entitlements; NO when built with CODE_SIGNING_ALLOWED=NO (no entitlements,
         # where a CKContainer would trap), so that build keeps sync off.
-        RemoteDeckCodeSigned: "$(CODE_SIGNING_ALLOWED)"
+        DoItRemotelyCodeSigned: "$(CODE_SIGNING_ALLOWED)"
         # NSPersistentCloudKitContainer learns of remote changes through silent pushes.
         UIBackgroundModes:
           - remote-notification
@@ -331,14 +330,14 @@ targets:
 
   # iOS hosted tests (T10.3): the iOS seams only; the shared models are tested on macOS. Run unsigned
   # (CODE_SIGNING_ALLOWED=NO): in memory, sync off, never the Keychain or the network.
-  RemoteDeckMobileTests:
+  DoItRemotelyMobileTests:
     type: bundle.unit-test
     platform: iOS
     deploymentTarget: "26.0"
     sources:
-      - path: RemoteDeckMobileTests
+      - path: DoItRemotelyMobileTests
     dependencies:
-      - target: RemoteDeckMobile
+      - target: DoItRemotelyMobile
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.mobiletests
@@ -350,17 +349,17 @@ targets:
         DEVELOPMENT_TEAM: KFLACS69T9
       configs:
         Debug:
-          TEST_HOST: $(BUILT_PRODUCTS_DIR)/RemoteDeck Dev.app/RemoteDeck Dev
+          TEST_HOST: $(BUILT_PRODUCTS_DIR)/Do It Remotely Dev.app/Do It Remotely Dev
           BUNDLE_LOADER: $(TEST_HOST)
 
-  RemoteDeckTests:
+  DoItRemotelyTests:
     type: bundle.unit-test
     platform: macOS
     deploymentTarget: "15.0"
     sources:
-      - path: RemoteDeckTests
+      - path: DoItRemotelyTests
     dependencies:
-      - target: RemoteDeck
+      - target: DoItRemotely
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.tests
@@ -374,8 +373,8 @@ targets:
         CODE_SIGN_IDENTITY: Apple Development
         DEVELOPMENT_TEAM: KFLACS69T9
         BUNDLE_LOADER: $(TEST_HOST)
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/RemoteDeck.app/Contents/MacOS/RemoteDeck
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Do It Remotely.app/Contents/MacOS/Do It Remotely
       configs:
-        # XcodeGen infers the host from the target name; Debug's product is "RemoteDeck Dev".
+        # XcodeGen infers the host from the target name; Debug's product is "Do It Remotely Dev".
         Debug:
-          TEST_HOST: $(BUILT_PRODUCTS_DIR)/RemoteDeck Dev.app/Contents/MacOS/RemoteDeck Dev
+          TEST_HOST: $(BUILT_PRODUCTS_DIR)/Do It Remotely Dev.app/Contents/MacOS/Do It Remotely Dev

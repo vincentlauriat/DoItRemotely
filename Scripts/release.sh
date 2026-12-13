@@ -20,7 +20,7 @@
 #
 # Usage:   CLOUDKIT_SCHEMA_DEPLOYED=1 ./Scripts/release.sh <version>
 #          ./Scripts/release.sh --dry-run <version>
-#          ./Scripts/release.sh --check-sparkle-signatures <path/to/RemoteDeck.app>
+#          ./Scripts/release.sh --check-sparkle-signatures <path/to/Do It Remotely.app>
 # Example: CLOUDKIT_SCHEMA_DEPLOYED=1 ./Scripts/release.sh 1.0.0
 #
 # project.yml is the source of truth: <version> must equal MARKETING_VERSION, and
@@ -40,7 +40,7 @@
 #
 # --dry-run runs every step up to, not including, notarization (archive, export, every check, the
 # signed DMG) with the DMG in a throwaway directory: nothing is written to release/ or
-# appcast.xml, nothing is uploaded; like any build it regenerates RemoteDeck.xcodeproj and writes
+# appcast.xml, nothing is uploaded; like any build it regenerates DoItRemotely.xcodeproj and writes
 # build/ (both git-ignored). The archive and export still use -allowProvisioningUpdates (an
 # unlocked session with Xcode's account), as the real run does.
 #
@@ -94,11 +94,11 @@ notary_run() {
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-APP_NAME="${APP_NAME:-RemoteDeck}"      # PRODUCT_NAME / .app bundle name
-SCHEME="${SCHEME:-RemoteDeck}"           # macOS scheme (see project.yml)
-PROJECT="${PROJECT:-RemoteDeck.xcodeproj}"
+APP_NAME="${APP_NAME:-Do It Remotely}"      # PRODUCT_NAME / .app bundle name
+SCHEME="${SCHEME:-DoItRemotely}"           # macOS scheme (see project.yml)
+PROJECT="${PROJECT:-DoItRemotely.xcodeproj}"
 BUNDLE_ID="fr.vincentlauriat.remotedeck"
-GITHUB_REPO="vincentlauriat/RemoteDeck"
+GITHUB_REPO="vincentlauriat/DoItRemotely"
 SPARKLE_ACCOUNT="RemoteDeck"
 MIN_SYSTEM_VERSION="15.0"
 SIGNING_IDENTITY="${SIGNING_IDENTITY:-Developer ID Application: Vincent LAURIAT (KFLACS69T9)}"
@@ -249,7 +249,7 @@ print("\n".join(l for l in sys.stdin.read().splitlines() if l[3:] not in skip))'
   if [ ! -s "$NOTES" ]; then
     mkdir -p "$ROOT/release"
     cat > "$NOTES" <<EOF
-<!-- RemoteDeck $VERSION release notes: replace this whole file, then rerun release.sh. -->
+<!-- Do It Remotely $VERSION release notes: replace this whole file, then rerun release.sh. -->
 ## What's new
 
 -
@@ -638,5 +638,5 @@ echo "    \"GitHub Releases\" buttons into \"Download\" to releases/latest and d
 echo "    soon\" (see the comment in its <nav>); later, update it only if the features, requirements (macOS"
 echo "    $MIN_SYSTEM_VERSION+), privacy section or screenshots (docs/assets/) change."
 echo "  - README.md (Features, Install, Roadmap); the Release badge follows GitHub on its own."
-echo "  - any other site that lists RemoteDeck (e.g. a personal site's tools page)."
+echo "  - any other site that lists Do It Remotely (e.g. a personal site's tools page)."
 echo "Check after publishing: What's New… in the installed app shows these notes."

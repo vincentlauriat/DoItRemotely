@@ -1,4 +1,4 @@
-// Modified for RemoteDeck (see Packages/Vendor/PATCHES.md).
+// Modified for Do It Remotely (see Packages/Vendor/PATCHES.md).
 import Foundation
 import NIO
 import NIOConcurrencyHelpers

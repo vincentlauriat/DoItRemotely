@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- Mac App Store export of the RemoteDeckAppStore target: the app is signed "Apple Distribution"
+    <!-- Mac App Store export of the DoItRemotelyAppStore target: the app is signed "Apple Distribution"
          with the MAC_APP_STORE profile Scripts/asc_profile.py provides, the .pkg with the
          "3rd Party Mac Developer Installer" identity. release-mac-appstore.sh uploads it afterwards. -->
     <key>method</key>

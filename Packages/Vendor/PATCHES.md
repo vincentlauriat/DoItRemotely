@@ -132,11 +132,11 @@ more things favour that:
    - **Check:** `testEOFCanBeSentAfterThePeersEOF` in `RekeyChannelMessageQueueTests`.
 
 6. **Modification notices (Apache-2.0 §4(b)):** every swift-nio-ssh file changed above starts
-   with `// Modified for RemoteDeck (see Packages/Vendor/PATCHES.md).`:
+   with `// Modified for Do It Remotely (see Packages/Vendor/PATCHES.md).`:
    `SSHKeyExchangeStateMachine.swift`, `ChildChannelStateMachine.swift`, `SSHChildChannel.swift`,
    `NIOSSHHandler.swift`, `SSHConnectionStateMachine.swift` and `ChildChannelMultiplexerTests.swift`.
    The added `RekeyChannelMessageQueueTests.swift` starts with
-   `// Added for RemoteDeck (see Packages/Vendor/PATCHES.md).`. `Package.swift` says so in its
+   `// Added for Do It Remotely (see Packages/Vendor/PATCHES.md).`. `Package.swift` says so in its
    own comment.
 
 7. **Manifest:** the `swift-docc-plugin` dependency is removed. It is a documentation-only
@@ -151,7 +151,7 @@ more things favour that:
    - **Why:** to use the patched swift-nio-ssh above, without the identity conflict, and to keep
      example-only packages out of the graph.
 
-2. **`Sources/Citadel/RemoteDeckKeyDecryption.swift`** (new file):
+2. **`Sources/Citadel/DoItRemotelyKeyDecryption.swift`** (new file):
    - **Change:** adds the public `OpenSSHPrivateSectionDecryption`. It runs Citadel's existing
      internal `OpenSSH.KDF` (bcrypt_pbkdf) and `OpenSSH.Cipher` (AES-128/256-CTR) on the private
      section of an `openssh-key-v1` file, unchanged. Citadel's own parsing covers only ed25519
@@ -168,10 +168,10 @@ more things favour that:
 
 3. **SFTP over a channel SSHKit opened** (Task 6): Citadel reaches its SFTP client only through
    `SSHClient.openSFTP()` and its SFTP server only through `SSHServer`, and SSHKit uses neither.
-   - **`Sources/Citadel/RemoteDeckSFTP.swift`** (new file): `RemoteDeckSFTP.attachClient(to:)`
+   - **`Sources/Citadel/DoItRemotelySFTP.swift`** (new file): `DoItRemotelySFTP.attachClient(to:)`
      puts Citadel's SFTP client handlers on a session channel whose `sftp` subsystem the server
      already accepted, sends `SSH_FXP_INIT` and completes on `SSH_FXP_VERSION` 3, with a no-op
-     logger (Citadel logs paths at `info`). `RemoteDeckSFTP.installServer(on:delegate:username:)`
+     logger (Citadel logs paths at `info`). `DoItRemotelySFTP.installServer(on:delegate:username:)`
      puts Citadel's SFTP server on a channel (SSHKit's test server only). `SFTPClient` gains
      handle-level requests (`remoteDeckOpen`, `remoteDeckRead`, `remoteDeckWrite`,
      `remoteDeckClose`, `remoteDeckSetAttributes` = FSETSTAT) so several reads or writes can be in flight (`SFTPFile` sends one at a time
@@ -205,8 +205,8 @@ more things favour that:
 
 6. **Modification notices:** `SFTPClient.swift`, `SFTPServerInboundHandler.swift`,
    `SFTPSerializer.swift` and `SFTPMessageParser.swift` start with
-   `// Modified for RemoteDeck (see Packages/Vendor/PATCHES.md).`; `RemoteDeckSFTP.swift` and
-   `RemoteDeckKeyDecryption.swift` start with `// Added for RemoteDeck (see Packages/Vendor/PATCHES.md).`.
+   `// Modified for Do It Remotely (see Packages/Vendor/PATCHES.md).`; `DoItRemotelySFTP.swift` and
+   `DoItRemotelyKeyDecryption.swift` start with `// Added for Do It Remotely (see Packages/Vendor/PATCHES.md).`.
 
 ## Updating
 

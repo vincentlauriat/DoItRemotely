@@ -4,12 +4,12 @@
 
 **A native macOS client for every remote screen you use.**
 
-*Called RemoteDeck during development: the repository, the code and the DMG's `RemoteDeck.app` keep that name. On the App Store and in the app it is Do It Remotely.*
+*Formerly RemoteDeck. The bundle identifiers, the iCloud container and the Keychain services keep `fr.vincentlauriat.remotedeck`, so existing libraries and passwords carry over.*
 
 Macs over Apple Remote Desktop / Screen Sharing, VNC desktops, Anthropic computer use environments and SSH terminals, from one window, with saved credentials, tabs, and an optional assistant (Claude, or Apple's on-device model) that acts on the remote screen or in the terminal one confirmed action at a time.
 
 [![Platform](https://img.shields.io/badge/platform-macOS%2015%2B-blue.svg)](https://www.apple.com/macos)
-[![Release](https://img.shields.io/github/v/release/vincentlauriat/RemoteDeck?color=brightgreen)](https://github.com/vincentlauriat/RemoteDeck/releases/latest)
+[![Release](https://img.shields.io/github/v/release/vincentlauriat/DoItRemotely?color=brightgreen)](https://github.com/vincentlauriat/DoItRemotely/releases/latest)
 [![Swift](https://img.shields.io/badge/Swift-6-orange.svg)](https://swift.org)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
@@ -59,7 +59,7 @@ It is a native SwiftUI + AppKit app with its own RFB/VNC protocol library (Apple
 
 ## Install
 
-Download the latest `RemoteDeck-<version>.dmg` from the [GitHub Releases page](https://github.com/vincentlauriat/RemoteDeck/releases/latest), open it and drag **RemoteDeck** to **Applications**.
+Download the latest `DoItRemotely-<version>.dmg` from the [GitHub Releases page](https://github.com/vincentlauriat/DoItRemotely/releases/latest), open it and drag **Do It Remotely** to **Applications**.
 
 Requires **macOS 15 Sequoia or later**. The DMG is signed with an Apple Developer ID, built with the Hardened Runtime and sandboxed, then notarized and stapled by Apple: it opens with a double-click, without a Gatekeeper warning, even offline. After that, **Do It Remotely › Check for Updates…** (Sparkle) installs new versions; it also checks once a day.
 
@@ -78,11 +78,11 @@ RFB is not encrypted beyond the Apple authentication exchange: use Do It Remotel
 
 ```bash
 brew install xcodegen
-git clone https://github.com/vincentlauriat/RemoteDeck.git
-cd RemoteDeck
+git clone https://github.com/vincentlauriat/DoItRemotely.git
+cd Do It Remotely
 xcodegen generate
-xcodebuild -project RemoteDeck.xcodeproj -scheme RemoteDeck -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
-open "build/DerivedData/Build/Products/Debug/RemoteDeck Dev.app" --args -LibraryDemo session
+xcodebuild -project DoItRemotely.xcodeproj -scheme DoItRemotely -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build
+open "build/DerivedData/Build/Products/Debug/Do It Remotely Dev.app" --args -LibraryDemo session
 ```
 
 `-LibraryDemo session` runs the Debug app on an in-memory sample library with fake sessions: no network, no Keychain. An unsigned build has no iCloud Sync (the keychain falls back to local items); the signed build uses Xcode automatic signing on the maintainer's team.
@@ -91,7 +91,7 @@ open "build/DerivedData/Build/Products/Debug/RemoteDeck Dev.app" --args -Library
 
 ```
 ┌────────────────────────────────────────────────────────────┐
-│                RemoteDeck.app (SwiftUI + AppKit)           │
+│                Do It Remotely.app (SwiftUI + AppKit)           │
 │  Library Window · Session Window (tabs) · Discovery Panel  │
 │  Claude Assistant Panel · Session History · Settings · Help│
 │  FramebufferView (CAMetalLayer) · SessionInputController   │
@@ -99,7 +99,7 @@ open "build/DerivedData/Build/Products/Debug/RemoteDeck Dev.app" --args -Library
 └───────┬───────────────────┬───────────────────┬────────────┘
         │                   │                   │
 ┌───────▼────────┐  ┌───────▼─────────┐  ┌──────▼───────────┐
-│ RFBKit         │  │ RemoteDeckCore  │  │ ClaudeKit        │
+│ RFBKit         │  │ DoItRemotelyCore  │  │ ClaudeKit        │
 │ RFB/VNC over   │  │ SwiftData models│  │ Messages API     │
 │ NWConnection,  │  │ (CloudKit sync),│  │ client (raw HTTP,│
 │ ARD/VNC auth,  │  │ Keychain store, │  │ ephemeral        │
@@ -134,11 +134,11 @@ The specs live next to the code: [PRD](PRD.md), [TRD](TRD.md), [AppFlow](AppFlow
 ## Project layout
 
 ```
-RemoteDeck/
+DoItRemotely/
 ├── project.yml                 # XcodeGen spec (source of truth)
 ├── appcast.xml                 # Sparkle feed (one item per release, written by release.sh)
-├── RemoteDeck/                 # app target
-│   ├── RemoteDeckApp.swift     # @main: scenes, menus, dependency wiring
+├── DoItRemotely/                 # app target
+│   ├── DoItRemotelyApp.swift     # @main: scenes, menus, dependency wiring
 │   ├── Library/ Views/         # Library Window, Machine Editor, Settings, Help windows…
 │   ├── Session/                # Session Window, tabs, framebuffer, input, clipboard
 │   ├── SSH/                    # terminal sessions, ~/.ssh access, host keys, forwards, file transfer
@@ -148,12 +148,12 @@ RemoteDeck/
 │   └── Assets.xcassets/        # AppIcon (generated by Scripts/make-icon.swift)
 ├── Packages/
 │   ├── RFBKit/                 # RFB/VNC protocol, no UI (+ the rfb-probe tool)
-│   ├── RemoteDeckCore/         # SwiftData models, Keychain store, validation
+│   ├── DoItRemotelyCore/         # SwiftData models, Keychain store, validation
 │   ├── ClaudeKit/              # Claude Assistant protocol side
 │   ├── SSHKit/                 # SSH: connect, host keys, shell, forwards, SFTP, no UI
 │   ├── GhosttyVT/              # libghostty-vt wrapper (terminal engine), no UI
 │   └── Vendor/                 # swift-nio-ssh and Citadel with local patches (PATCHES.md)
-├── RemoteDeckTests/            # hosted app tests (fakes only: no network, Keychain or pasteboard)
+├── DoItRemotelyTests/            # hosted app tests (fakes only: no network, Keychain or pasteboard)
 ├── Scripts/
 │   ├── release.sh              # archive → Developer ID export → DMG → notarize → staple → appcast
 │   ├── dmg-settings.py         # dmgbuild layout (hash-pinned venv)
@@ -168,10 +168,10 @@ RemoteDeck/
 
 ```bash
 xcodegen generate                                   # after editing project.yml or adding files
-xcodebuild -project RemoteDeck.xcodeproj -scheme RemoteDeck -derivedDataPath build/DerivedData -allowProvisioningUpdates build
-xcodebuild -project RemoteDeck.xcodeproj -scheme RemoteDeck -derivedDataPath build/DerivedData-unsigned CODE_SIGNING_ALLOWED=NO test   # hosted app tests
+xcodebuild -project DoItRemotely.xcodeproj -scheme DoItRemotely -derivedDataPath build/DerivedData -allowProvisioningUpdates build
+xcodebuild -project DoItRemotely.xcodeproj -scheme DoItRemotely -derivedDataPath build/DerivedData-unsigned CODE_SIGNING_ALLOWED=NO test   # hosted app tests
 cd Packages/RFBKit && swift test                    # protocol (fastest loop)
-cd Packages/RemoteDeckCore && swift test            # models, Keychain, validation
+cd Packages/DoItRemotelyCore && swift test            # models, Keychain, validation
 cd Packages/ClaudeKit && swift test                 # Claude Assistant (fake HTTP only)
 cd Packages/SSHKit && swift test                    # SSH against an in-process server (loopback only)
 cd Packages/GhosttyVT && swift test                 # terminal engine, headless

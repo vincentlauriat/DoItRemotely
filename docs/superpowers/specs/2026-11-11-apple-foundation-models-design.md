@@ -52,7 +52,7 @@ Spikes (throwaway, scratchpad, not in the repo):
 
 ## Non-goals
 
-- No PCC request, no entitlement in `RemoteDeck.entitlements` (an unknown managed entitlement breaks
+- No PCC request, no entitlement in `DoItRemotely.entitlements` (an unknown managed entitlement breaks
   automatic signing; Vincent applies to Apple first).
 - No change to the Claude path's behaviour or wire format (its tests must pass unchanged, apart from
   construction).
@@ -82,7 +82,7 @@ Spikes (throwaway, scratchpad, not in the repo):
 
 ## Design
 
-### Seam: `AssistantEngine` (app, `RemoteDeck/Assistant/`)
+### Seam: `AssistantEngine` (app, `DoItRemotely/Assistant/`)
 
 `AssistantModel` keeps the loop, the transcript, Confirm/Skip/Stop, generation tokens, the pause rule
 and the session port. What changes is the request/turn step, extracted behind:
@@ -162,7 +162,7 @@ provider (read at Ask time is not needed: a provider change applies to the next 
 
 ## Left to the builder
 
-File split inside `RemoteDeck/Assistant/`, exact `AppleStep` field names and `@Guide` wording,
+File split inside `DoItRemotely/Assistant/`, exact `AppleStep` field names and `@Guide` wording,
 instructions text, summary format, whether `EncodedImage` carries the `CGImage` or the OCR decodes
 the bytes, and the demo script content.
 

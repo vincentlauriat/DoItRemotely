@@ -512,7 +512,7 @@ private final class EchoShellHandler: ChannelInboundHandler, RemovableChannelHan
             let channel = context.channel
             let delegate = TestSFTPDelegate(options: sftp, connection: parent)
             context.pipeline.syncOperations.removeHandler(context: context, promise: nil)
-            RemoteDeckSFTP.installServer(on: channel, delegate: delegate, username: user).whenComplete { result in
+            DoItRemotelySFTP.installServer(on: channel, delegate: delegate, username: user).whenComplete { result in
                 guard request.wantReply else { return }
                 switch result {
                 case .success: channel.triggerUserOutboundEvent(ChannelSuccessEvent(), promise: nil)

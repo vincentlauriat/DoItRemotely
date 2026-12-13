@@ -1,12 +1,12 @@
 #!/bin/bash
-# release-ios.sh — archive RemoteDeck for iOS, export an App Store Connect .ipa, check it, upload it to
+# release-ios.sh — archive Do It Remotely for iOS, export an App Store Connect .ipa, check it, upload it to
 # TestFlight (T10.10, design › Signing, distribution).
 #
 #   ./Scripts/release-ios.sh --dry-run          archive, export and check; nothing leaves this Mac
 #   ./Scripts/release-ios.sh                    the same, then upload to App Store Connect (TestFlight)
 #   ./Scripts/release-ios.sh --build 7          override CURRENT_PROJECT_VERSION for this archive only
 #
-# Version and build come from project.yml (MARKETING_VERSION, CURRENT_PROJECT_VERSION of RemoteDeckMobile).
+# Version and build come from project.yml (MARKETING_VERSION, CURRENT_PROJECT_VERSION of DoItRemotelyMobile).
 # App Store Connect refuses a build number it already has for that version: bump project.yml (or pass
 # --build) before each upload.
 #
@@ -17,16 +17,16 @@
 # script cannot reach the Xcode account, and the key is not given cloud-managed certificates). Needs an
 # unlocked session and, for the upload, the app record in App Store Connect.
 #
-# Output: build/ios/RemoteDeck.xcarchive and release/ios/RemoteDeck.ipa (both git-ignored).
+# Output: build/ios/DoItRemotely.xcarchive and release/ios/DoItRemotely.ipa (both git-ignored).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-PROJECT="RemoteDeck.xcodeproj"
-SCHEME="RemoteDeckMobile"
+PROJECT="DoItRemotely.xcodeproj"
+SCHEME="DoItRemotelyMobile"
 BUNDLE_ID="fr.vincentlauriat.remotedeck"
-ARCHIVE="build/ios/RemoteDeck.xcarchive"
+ARCHIVE="build/ios/DoItRemotely.xcarchive"
 EXPORT_DIR="release/ios"
 DERIVED="build/DerivedDataIOSRelease"
 EXPORT_OPTIONS="Scripts/ExportOptions-AppStore.plist"
@@ -79,13 +79,13 @@ read -r VERSION BUILD < <(
 import json, sys
 for target in json.load(sys.stdin):
     s = target["buildSettings"]
-    if s.get("PRODUCT_MODULE_NAME") == "RemoteDeckMobile":
+    if s.get("PRODUCT_MODULE_NAME") == "DoItRemotelyMobile":
         print(s["MARKETING_VERSION"], s["CURRENT_PROJECT_VERSION"]); break
 else:
-    sys.exit("RemoteDeckMobile build settings not found")'
+    sys.exit("DoItRemotelyMobile build settings not found")'
 )
 [ -n "${VERSION:-}" ] && [ -n "${BUILD:-}" ] || fail "could not read MARKETING_VERSION / CURRENT_PROJECT_VERSION"
-step "RemoteDeck for iOS $VERSION ($BUILD)"
+step "Do It Remotely for iOS $VERSION ($BUILD)"
 
 # --- Archive ----------------------------------------------------------------------------------------
 step "Archive (Release, generic iOS)"
@@ -100,7 +100,7 @@ xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
 step "App Store provisioning profile"
 read -r PROFILE_UUID SIGNING_SHA1 < <(
   NOTARY_KEY_ID="$NOTARY_KEY_ID" NOTARY_ISSUER_ID="$NOTARY_ISSUER_ID" NOTARY_KEY_PATH="$KEY_PATH" \
-    python3 -I Scripts/asc_profile.py "$BUNDLE_ID" "RemoteDeck iOS App Store"
+    python3 -I Scripts/asc_profile.py "$BUNDLE_ID" "Do It Remotely iOS App Store"
 )
 [ -n "${PROFILE_UUID:-}" ] && [ -n "${SIGNING_SHA1:-}" ] || fail "no App Store profile"
 echo "  profile $PROFILE_UUID, certificate $SIGNING_SHA1"
@@ -118,8 +118,8 @@ xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$EXPORT_DIR" \
 rm -rf "$OPTIONS_DIR"
 IPA="$(find "$EXPORT_DIR" -maxdepth 1 -name '*.ipa' | head -1)"
 [ -n "$IPA" ] && [ -s "$IPA" ] || fail "no .ipa in $EXPORT_DIR"
-mv "$IPA" "$EXPORT_DIR/RemoteDeck.ipa"
-IPA="$EXPORT_DIR/RemoteDeck.ipa"
+mv "$IPA" "$EXPORT_DIR/DoItRemotely.ipa"
+IPA="$EXPORT_DIR/DoItRemotely.ipa"
 
 # --- Check what will be uploaded --------------------------------------------------------------------
 step "Check the .ipa"

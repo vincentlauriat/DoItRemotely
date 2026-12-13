@@ -1,4 +1,4 @@
-// Modified for RemoteDeck (see Packages/Vendor/PATCHES.md).
+// Modified for Do It Remotely (see Packages/Vendor/PATCHES.md).
 import NIO
 
 final class SFTPMessageSerializer: MessageToByteEncoder {
@@ -131,7 +131,7 @@ final class SFTPMessageSerializer: MessageToByteEncoder {
             out.writeInteger(rename.requestId)
             out.writeSSHString(rename.oldPath)
             out.writeSSHString(rename.newPath)
-            // RemoteDeck: SFTP v3 SSH_FXP_RENAME has no flags field (it appeared in v5), so none is
+            // DoItRemotely: SFTP v3 SSH_FXP_RENAME has no flags field (it appeared in v5), so none is
             // written; `rename.flags` is ignored on the wire.
         }
         

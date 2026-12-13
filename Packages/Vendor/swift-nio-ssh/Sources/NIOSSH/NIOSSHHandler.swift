@@ -1,4 +1,4 @@
-// Modified for RemoteDeck (see Packages/Vendor/PATCHES.md).
+// Modified for Do It Remotely (see Packages/Vendor/PATCHES.md).
 //===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftNIO open source project
@@ -58,7 +58,7 @@ public final class NIOSSHHandler {
 
     private var pendingGlobalRequestResponses: CircularBuffer<PendingGlobalRequestResponse?>
 
-    // RemoteDeck patch (see Packages/Vendor/PATCHES.md): connection-layer messages written while a
+    // Do It Remotely patch (see Packages/Vendor/PATCHES.md): connection-layer messages written while a
     // key re-exchange forbids sending them, in write order. They are written right after our
     // NEWKEYS, or failed if the connection goes away first.
     private var deferredConnectionMessages: CircularBuffer<(message: SSHMessage, promise: EventLoopPromise<Void>?)>
@@ -251,7 +251,7 @@ extension NIOSSHHandler: ChannelDuplexHandler {
         self.writeDeferredConnectionMessagesIfPossible(context: context)
     }
 
-    /// RemoteDeck patch (see Packages/Vendor/PATCHES.md): writes a connection-layer message, or
+    /// Do It Remotely patch (see Packages/Vendor/PATCHES.md): writes a connection-layer message, or
     /// defers it while a key re-exchange is in progress (RFC 4253 §7.1). A message is also deferred
     /// while earlier ones still wait, so the order across channels stays the write order.
     private func writeConnectionMessage(_ message: SSHMessage, context: ChannelHandlerContext, promise: EventLoopPromise<Void>?) throws {
@@ -356,7 +356,7 @@ extension NIOSSHHandler {
         self.sendGlobalRequestsIfPossible()
     }
 
-    /// RemoteDeck patch (see Packages/Vendor/PATCHES.md): sends OpenSSH's `keepalive@openssh.com`
+    /// Do It Remotely patch (see Packages/Vendor/PATCHES.md): sends OpenSSH's `keepalive@openssh.com`
     /// global request with want-reply, as `ssh` does for `ServerAliveInterval`.
     ///
     /// The promise succeeds on any reply: servers answer this request with `SSH_MSG_REQUEST_FAILURE`

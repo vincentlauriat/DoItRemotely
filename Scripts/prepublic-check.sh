@@ -105,8 +105,8 @@ head = os.environ["HEAD_SHA"]
 # Accepted: RFC 1918 / CGNAT range literals in the address classifier, its tests and the TRD; example
 # addresses in tests, the -LibraryDemo sample library and the editor placeholder; Bonjour and
 # discovery fixtures; "minim6" used as a server name inside test byte streams.
-accepted_paths = re.compile(r"^(Packages/[^/]+/(Sources/RFBKit/Transport|Tests)/.*\.swift|RemoteDeckTests/.*\.swift"
-                            r"|RemoteDeck/Discovery/.*\.swift|RemoteDeck/Library/LibraryDemo\.swift|RemoteDeck/Localization/Strings\.swift)$")
+accepted_paths = re.compile(r"^(Packages/[^/]+/(Sources/RFBKit/Transport|Tests)/.*\.swift|DoItRemotelyTests/.*\.swift"
+                            r"|DoItRemotely/Discovery/.*\.swift|DoItRemotely/Library/LibraryDemo\.swift|DoItRemotely/Localization/Strings\.swift)$")
 accepted_pairs = {("TRD.md", "100.64.0.0")}
 class Accepted:
     @staticmethod

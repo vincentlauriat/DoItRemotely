@@ -1,13 +1,13 @@
 # App Store metadata (T10.12)
 
-Source of the texts typed into App Store Connect › RemoteDeck › page produit (iOS and macOS).
+Source of the texts typed into App Store Connect › Do It Remotely › page produit (iOS and macOS).
 Primary language: French; English (U.S.) is the second localization.
-App name: "Do It Remotely" in both languages ("RemoteDeck" is taken in English (U.S.)); the bundle id and SKU keep remotedeck.
+App name: "Do It Remotely" in both languages ("Do It Remotely" is taken in English (U.S.)); the bundle id and SKU keep remotedeck.
 The macOS description swaps the "iPhone and iPad" section for an "On the Mac" one (tabs, status dots, history).
 
-Support URL: https://vincentlauriat.github.io/RemoteDeck/
-Marketing URL: https://vincentlauriat.github.io/RemoteDeck/
-Privacy policy URL: https://vincentlauriat.github.io/RemoteDeck/privacy.html
+Support URL: https://vincentlauriat.github.io/DoItRemotely/
+Marketing URL: https://vincentlauriat.github.io/DoItRemotely/
+Privacy policy URL: https://vincentlauriat.github.io/DoItRemotely/privacy.html
 
 ## Français
 

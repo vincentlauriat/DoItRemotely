@@ -15,7 +15,7 @@
 
 import PackageDescription
 
-// Vendored Joannis/swift-nio-ssh 0.3.5 (791437a6), changed for RemoteDeck: see ../PATCHES.md.
+// Vendored Joannis/swift-nio-ssh 0.3.5 (791437a6), changed for DoItRemotely: see ../PATCHES.md.
 
 let strictConcurrencyDevelopment = false
 
