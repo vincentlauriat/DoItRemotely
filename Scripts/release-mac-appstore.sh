@@ -105,13 +105,14 @@ echo "  profile $PROFILE_UUID, certificate $SIGNING_SHA1"
 step "Export for App Store Connect"
 rm -rf "$EXPORT_DIR"
 mkdir -p "$EXPORT_DIR"
-OPTIONS="$(mktemp -t remotedeck-export).plist"
+OPTIONS_DIR="$(mktemp -d)"
+OPTIONS="$OPTIONS_DIR/ExportOptions.plist"
 cp "$EXPORT_OPTIONS" "$OPTIONS"
 plutil -replace signingCertificate -string "$SIGNING_SHA1" "$OPTIONS"
 plutil -replace provisioningProfiles -json "{\"$BUNDLE_ID\": \"$PROFILE_UUID\"}" "$OPTIONS"
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$EXPORT_DIR" \
   -exportOptionsPlist "$OPTIONS" -quiet
-rm -f "$OPTIONS"
+rm -rf "$OPTIONS_DIR"
 PKG="$(find "$EXPORT_DIR" -maxdepth 1 -name '*.pkg' | head -1)"
 [ -n "$PKG" ] && [ -s "$PKG" ] || fail "no .pkg in $EXPORT_DIR"
 [ "$PKG" = "$EXPORT_DIR/RemoteDeck.pkg" ] || mv "$PKG" "$EXPORT_DIR/RemoteDeck.pkg"
@@ -136,14 +137,19 @@ SIGNING="$(codesign -dvv "$APP" 2>&1)"
 grep -q '^Authority=Apple Distribution' <<<"$SIGNING" \
   || fail "the app is not signed with an Apple Distribution identity"
 [ ! -e "$APP/Contents/Frameworks/Sparkle.framework" ] || fail "Sparkle.framework is in the App Store build"
-if otool -L "$APP/Contents/MacOS/RemoteDeck" | grep -qi sparkle; then
+# Capture first: a failing otool must fail the check, not let an empty pipe pass it.
+LINKS="$(otool -L "$APP/Contents/MacOS/RemoteDeck")" || fail "otool could not read the App Store binary"
+if grep -qi sparkle <<<"$LINKS"; then
   fail "the App Store binary links Sparkle"
+fi
+if find "$APP/Contents" -iname '*sparkle*' | grep -q .; then
+  fail "a Sparkle file is in the App Store build"
 fi
 
 python3 -I - "$APP/Contents/Info.plist" "$CHECK_DIR/entitlements.plist" "$CHECK_DIR/profile.plist" \
-  "$BUNDLE_ID" "$VERSION" "$BUILD" <<'PY'
+  "$BUNDLE_ID" "$VERSION" "$BUILD" "$PROFILE_UUID" <<'PY'
 import plistlib, sys
-info_path, ent_path, prof_path, bundle_id, version, build = sys.argv[1:]
+info_path, ent_path, prof_path, bundle_id, version, build, profile_uuid = sys.argv[1:]
 info = plistlib.load(open(info_path, "rb"))
 ent = plistlib.load(open(ent_path, "rb"))
 prof = plistlib.load(open(prof_path, "rb"))
@@ -169,6 +175,8 @@ expect("iCloud containers", ent.get("com.apple.developer.icloud-container-identi
        ["iCloud.fr.vincentlauriat.remotedeck"])
 expect("get-task-allow", ent.get("com.apple.security.get-task-allow", False), False)
 expect("profile lists no devices (App Store)", "ProvisionedDevices" in prof, False)
+expect("profile is not for all devices (not Developer ID / Enterprise)", prof.get("ProvisionsAllDevices", False), False)
+expect("embedded profile UUID", prof.get("UUID"), profile_uuid)
 groups = ent.get("keychain-access-groups") or []
 ok = any(g.endswith(".fr.vincentlauriat.remotedeck") for g in groups)
 print(f"  {'ok ' if ok else 'BAD'} keychain group: {groups!r}")

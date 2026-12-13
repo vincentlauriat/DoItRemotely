@@ -13,6 +13,7 @@ Reads NOTARY_KEY_ID, NOTARY_ISSUER_ID and NOTARY_KEY_PATH from the environment. 
 "<profile UUID> <certificate SHA-1>". Never deletes or edits an existing profile.
 """
 import base64
+import datetime
 import hashlib
 import json
 import os
@@ -114,6 +115,9 @@ def main():
         # and the profile is made once by hand (developer.apple.com › Profiles, "App Store Connect").
         cert_id = max(certificates, key=lambda key: certificates[key])
         cert_sha1 = certificates[cert_id][1]
+        # Dated name: App Store Connect refuses a second profile with the name of an expired or invalid one,
+        # which this script never deletes.
+        profile_name = f"{profile_name} {datetime.date.today():%Y-%m-%d}"
         log(f"creating App Store profile \"{profile_name}\"")
         profile = call("POST", "/profiles", body={"data": {
             "type": "profiles",

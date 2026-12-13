@@ -148,7 +148,9 @@ targets:
   # updates it, so it has no Sparkle: no package, no SU* keys, no mach-lookup exceptions, and the
   # APP_STORE condition compiles the updater out (Updates/AppUpdater.swift). The Developer ID DMG
   # (target RemoteDeck, Scripts/release.sh) keeps Sparkle. Archived and uploaded by
-  # Scripts/release-mac-appstore.sh into its own derived data (both products are "RemoteDeck.app").
+  # Scripts/release-mac-appstore.sh into its own derived data: both targets produce "RemoteDeck.app"
+  # from the module RemoteDeck, so never build them both into one DerivedData ("Multiple commands produce").
+  # Bump MARKETING_VERSION / CURRENT_PROJECT_VERSION in both targets together.
   RemoteDeckAppStore:
     type: application
     platform: macOS
@@ -182,6 +184,12 @@ targets:
         CODE_SIGN_STYLE: Automatic
         CODE_SIGN_IDENTITY: Apple Development
         DEVELOPMENT_TEAM: KFLACS69T9
+      configs:
+        # As the RemoteDeck target: a Debug build is "RemoteDeck Dev" with the .dev bundle id, so it never
+        # touches the real container, Keychain service or library. Releases archive Release only.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: fr.vincentlauriat.remotedeck.dev
+          PRODUCT_NAME: RemoteDeck Dev
     info:
       path: AppStoreMac/Info.plist
       properties:
