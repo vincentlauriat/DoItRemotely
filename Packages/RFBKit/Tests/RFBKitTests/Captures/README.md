@@ -73,7 +73,7 @@ Facts below come from [anthropic-quickstarts/computer-use-demo](https://github.c
 - Security: the upstream README publishes `-p 5900:5900` on every interface, and that VNC has no password.
   Always bind to `127.0.0.1`.
 
-### Running it for RemoteDeck
+### Running it for Do It Remotely
 
 This Mac's own Screen Sharing already listens on 5900, so map the container's 5900 to host port **5901**.
 AC4's "port 5900" is the container side.
@@ -116,7 +116,7 @@ Run on the dev Mac with `-p 127.0.0.1:5901:5900`, no API key (the desktop starts
    `swift run rfb-probe 127.0.0.1 --port 5901 --frame ~/Desktop/cu-tight.png --encodings tight,raw`, then the
    same with `zrle,raw`. Both PNGs should show the 1024 × 768 desktop with the tint2 panel. Keep these files
    local, because they contain the screen.
-4. **In RemoteDeck:** Add machine (⌘N) with kind **Anthropic VM** (sparkles icon), name `Computer use`,
+4. **In Do It Remotely:** Add machine (⌘N) with kind **Anthropic VM** (sparkles icon), name `Computer use`,
    host `127.0.0.1`, port `5901` and an empty password. There is no user field. Press Test, expect
    "Reachable, auth OK", then Save. The sidebar row shows the sparkles icon and `127.0.0.1:5901`.
 5. **Connect** (double-click). The desktop should appear within 5 s, and Session History records the connect time.

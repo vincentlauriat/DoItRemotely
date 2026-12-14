@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- macOS 15 deployment target; FoundationModels only in `RemoteDeck/Assistant/AppleFoundationModels.swift` and the new `RemoteDeck/Assistant/Terminal/TerminalAppleFoundationModels.swift`, every symbol `@available(macOS 26.0, *)` (terminal) or `macOS 27` (screen, unchanged); still `LC_LOAD_WEAK_DYLIB`.
+- macOS 15 deployment target; FoundationModels only in `DoItRemotely/Assistant/AppleFoundationModels.swift` and the new `DoItRemotely/Assistant/Terminal/TerminalAppleFoundationModels.swift`, every symbol `@available(macOS 26.0, *)` (terminal) or `macOS 27` (screen, unchanged); still `LC_LOAD_WEAK_DYLIB`.
 - Swift 6 language mode; fix isolation errors with `@MainActor`/`Sendable`, never by downgrading.
 - The screen assistant's request body stays byte-identical (golden test, Task 1).
 - Model `claude-opus-5-5`, thinking `{adaptive, display: "updates"}` + beta header, effort `medium`, top-level `cache_control` — same as `ClaudeAPI` today.
@@ -60,9 +60,9 @@
 ### Task 2: Pure terminal pieces — snapshot, validation, password prompt
 
 **Files:**
-- Create: `RemoteDeck/Assistant/Terminal/TerminalSnapshot.swift`, `TerminalCommandValidator.swift`, `PasswordPromptDetector.swift`
+- Create: `DoItRemotely/Assistant/Terminal/TerminalSnapshot.swift`, `TerminalCommandValidator.swift`, `PasswordPromptDetector.swift`
 - Modify: `Packages/GhosttyVT/Sources/GhosttyEngine/VTTerminal.swift` (viewport/scrollback split helper only if `screenText()` cannot be split by row count; prefer `rows` × `screenText()` tail)
-- Test: `RemoteDeckTests/TerminalAssistantPureTests.swift`
+- Test: `DoItRemotelyTests/TerminalAssistantPureTests.swift`
 
 **Interfaces:**
 - Produces:
@@ -77,16 +77,16 @@
   - `snapshotBounds`: 500 scrollback lines → 200 kept (newest); 20 000 chars → ≤ 16 000 kept (newest whole lines); `rendered(includeScrollback: false)` contains no scrollback line.
   - `wideCharactersRenderWithoutPadding`: a row of `"日本語"` from the surface is `"日本語"`, not with spacer cells.
   - `promptLineIsTheCursorRow`.
-- [ ] **Step 2:** `xcodebuild … CODE_SIGNING_ALLOWED=NO test "-only-testing:RemoteDeckTests/TerminalAssistantPureTests"` → FAIL (types missing).
+- [ ] **Step 2:** `xcodebuild … CODE_SIGNING_ALLOWED=NO test "-only-testing:DoItRemotelyTests/TerminalAssistantPureTests"` → FAIL (types missing).
 - [ ] **Step 3:** implement. `rendered` format: `<terminal cols=C rows=R alternate=yes|no title="…" cursor=row,col>` newline, `--- scrollback ---` lines (if any), `--- screen ---` lines, `</terminal>`.
 - [ ] **Step 4:** run → PASS. **Step 5:** `xcodegen generate` (new files) then commit `feat(assistant): terminal snapshot, command validation and password prompt detection`.
 
 ### Task 3: Shared decision gate, screen assistant unchanged
 
 **Files:**
-- Create: `RemoteDeck/Assistant/AssistantDecisionGate.swift`
-- Modify: `RemoteDeck/Assistant/AssistantModel.swift` (arming, `withCheckedContinuation` decision, step counter use the gate)
-- Test: `RemoteDeckTests/AssistantDecisionGateTests.swift`; existing `AssistantModelTests` etc. must pass **unmodified**
+- Create: `DoItRemotely/Assistant/AssistantDecisionGate.swift`
+- Modify: `DoItRemotely/Assistant/AssistantModel.swift` (arming, `withCheckedContinuation` decision, step counter use the gate)
+- Test: `DoItRemotelyTests/AssistantDecisionGateTests.swift`; existing `AssistantModelTests` etc. must pass **unmodified**
 
 **Interfaces:**
 - Produces: `@MainActor final class AssistantDecisionGate { enum Decision: Equatable { case confirmed, skipped, stopped }; init(armDelay: Duration = .milliseconds(400), sleep: @escaping @Sendable (Duration) async -> Void); var pendingID: String? { get }; var isArmed: Bool { get }; func await(id: String) async -> Decision; func confirm(id: String); func skip(id: String); func stopAll(); var stepsWithoutAction: Int { get }; func recordTurn(confirmedAction: Bool); static let maxStepsWithoutAction = 8; var shouldPause: Bool { get }; func resetSteps() }`
@@ -99,8 +99,8 @@
 ### Task 4: Output settling
 
 **Files:**
-- Create: `RemoteDeck/Assistant/Terminal/OutputSettler.swift`
-- Test: `RemoteDeckTests/OutputSettlerTests.swift`
+- Create: `DoItRemotely/Assistant/Terminal/OutputSettler.swift`
+- Test: `DoItRemotelyTests/OutputSettlerTests.swift`
 
 **Interfaces:**
 - Produces: `enum OutputWait: Equatable { case settled, commandEnded(exitCode: Int?), stillRunning(seconds: Int), passwordPrompt, sessionEnded }`; `@MainActor final class OutputSettler { init(clock: any ReachabilityClock, quiet: Duration = .milliseconds(700), firstOutputGrace: Duration = .seconds(2)); func outputArrived(); func commandEnded(exitCode: Int?); func sessionEnded(); func wait(cap: Duration, snapshot: @MainActor () -> TerminalSnapshot?) async -> OutputWait }` — checks `PasswordPromptDetector` on every wake.
@@ -111,23 +111,23 @@
 ### Task 5: The port on `TerminalSessionModel`
 
 **Files:**
-- Create: `RemoteDeck/Assistant/Terminal/TerminalAssistantPort.swift`
-- Modify: `RemoteDeck/SSH/TerminalSessionModel.swift` (`deliver(_:)` feeds the settler; `send(_:)` hold-back; conformance), `RemoteDeck/SSH/TerminalSurface.swift` (`func snapshot() -> TerminalSnapshot?` on the protocol; `GhosttyTerminalSurface` and `FakeTerminalSurface` implement it; OSC 133 COMMAND_END via `GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT` → `onCommandEnd: ((Int?) -> Void)?` in `VTTerminal`)
-- Test: `RemoteDeckTests/TerminalAssistantPortTests.swift`
+- Create: `DoItRemotely/Assistant/Terminal/TerminalAssistantPort.swift`
+- Modify: `DoItRemotely/SSH/TerminalSessionModel.swift` (`deliver(_:)` feeds the settler; `send(_:)` hold-back; conformance), `DoItRemotely/SSH/TerminalSurface.swift` (`func snapshot() -> TerminalSnapshot?` on the protocol; `GhosttyTerminalSurface` and `FakeTerminalSurface` implement it; OSC 133 COMMAND_END via `GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT` → `onCommandEnd: ((Int?) -> Void)?` in `VTTerminal`)
+- Test: `DoItRemotelyTests/TerminalAssistantPortTests.swift`
 
 **Interfaces:**
 - Consumes: `TerminalSnapshot`, `OutputSettler`, `TerminalNamedKey` (Tasks 2, 4).
 - Produces: `@MainActor protocol TerminalAssistantPort: AnyObject { var assistantCanAct: Bool { get }; func assistantSnapshot() async -> TerminalSnapshot?; func assistantType(_ command: String); func assistantSendKeys(_ keys: [TerminalNamedKey]); func assistantWaitForOutput(cap: Duration) async -> OutputWait; func assistantRecord(kind: AssistantActionKind, payload: String, decision: AssistantDecision) -> AssistantAction?; func assistantSave(); func assistantAddTokens(_ count: Int); var assistantIsSending: Bool { get set } }`; `TerminalSessionModel.terminalAssistant: TerminalAssistantModel?`.
-- `AssistantActionKind` (RemoteDeckCore `ModelEnums.swift`) gains `.command`, `.keys`.
+- `AssistantActionKind` (DoItRemotelyCore `ModelEnums.swift`) gains `.command`, `.keys`.
 
 - [ ] **Step 1: Failing tests** (fake connection + fake surface): `typeSendsCommandAndReturnInOneChunk` (writer receives exactly `"df -h\r"` once); `sendKeysEncodesNamedKeys`; `nothingIsTypedWhenNotConnected`; `userInputPassesWhileWaitingForConfirm` and `userInputIsHeldBackWhileTheAssistantSends` (Review Focus 4); `snapshotWaitsForPendingBytes`; `commandEndFromOSC133ReachesTheSettler`.
-- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS + `cd Packages/GhosttyVT && swift test` + `cd Packages/RemoteDeckCore && swift test`. **Step 5:** commit `feat(ssh): terminal assistant port on the terminal session`.
+- [ ] **Step 2:** FAIL. **Step 3:** implement. **Step 4:** PASS + `cd Packages/GhosttyVT && swift test` + `cd Packages/DoItRemotelyCore && swift test`. **Step 5:** commit `feat(ssh): terminal assistant port on the terminal session`.
 
 ### Task 6: `TerminalAssistantModel`
 
 **Files:**
-- Create: `RemoteDeck/Assistant/Terminal/TerminalAssistantModel.swift`, `TerminalAssistantEngine.swift`
-- Test: `RemoteDeckTests/TerminalAssistantModelTests.swift` (+ `FakeTerminalAssistantPort`, `ScriptedTerminalEngine` in the test target)
+- Create: `DoItRemotely/Assistant/Terminal/TerminalAssistantModel.swift`, `TerminalAssistantEngine.swift`
+- Test: `DoItRemotelyTests/TerminalAssistantModelTests.swift` (+ `FakeTerminalAssistantPort`, `ScriptedTerminalEngine` in the test target)
 
 **Interfaces:**
 - Consumes: `AssistantDecisionGate`, `TerminalAssistantPort`, `TerminalCommandValidator`, `OutputWait`.
@@ -156,8 +156,8 @@
 ### Task 7: `TerminalClaudeEngine`
 
 **Files:**
-- Create: `RemoteDeck/Assistant/Terminal/TerminalClaudeEngine.swift`, `TerminalAssistantPrompt.swift` (system prompt + tool schemas as `JSONValue`)
-- Test: `RemoteDeckTests/TerminalClaudeEngineTests.swift`
+- Create: `DoItRemotely/Assistant/Terminal/TerminalClaudeEngine.swift`, `TerminalAssistantPrompt.swift` (system prompt + tool schemas as `JSONValue`)
+- Test: `DoItRemotelyTests/TerminalClaudeEngineTests.swift`
 
 **Interfaces:**
 - Consumes: Task 1 (`tools`, `plainToolResult`), Task 6 protocol.
@@ -169,22 +169,22 @@
 ### Task 8: Apple — two capabilities and `TerminalAppleEngine`
 
 **Files:**
-- Modify: `RemoteDeck/Assistant/AppleModelStatus.swift`, `RemoteDeck/Assistant/AppleFoundationModels.swift` (`SystemAppleModelChecker` split; screen check unchanged), `RemoteDeck/Views/SettingsView.swift` (two status lines)
-- Create: `RemoteDeck/Assistant/Terminal/TerminalAppleEngine.swift`, `TerminalAppleFoundationModels.swift`
-- Test: `RemoteDeckTests/TerminalAppleEngineTests.swift`, update `AppleEngineTests` only for the checker's new shape
+- Modify: `DoItRemotely/Assistant/AppleModelStatus.swift`, `DoItRemotely/Assistant/AppleFoundationModels.swift` (`SystemAppleModelChecker` split; screen check unchanged), `DoItRemotely/Views/SettingsView.swift` (two status lines)
+- Create: `DoItRemotely/Assistant/Terminal/TerminalAppleEngine.swift`, `TerminalAppleFoundationModels.swift`
+- Test: `DoItRemotelyTests/TerminalAppleEngineTests.swift`, update `AppleEngineTests` only for the checker's new shape
 
 **Interfaces:**
 - Produces: `protocol AppleModelChecking { func unavailability(for use: AppleModelUse) -> AppleModelUnavailability? }`, `enum AppleModelUse { case screens, terminals }`; `AppleModelUnavailability.requiresNewerOS` gains the version (`requiresNewerOS(major: Int)`); `struct TerminalAppleStep: Equatable { kind: Kind; text: String?; command: String?; keys: [TerminalNamedKey]; seconds: Int?; reason: String? }` with `Kind { answer, runCommand, sendKeys, wait, done }`; `protocol TerminalAppleStepGenerating { func next(_ request: TerminalAppleStepRequest) async throws -> TerminalAppleStep }`; `TerminalAppleEngine(generator:checker:)`.
 
 - [ ] **Step 1: Failing tests** (`ScriptedTerminalAppleSteps`): `stepsMapToActions`; `requestHasViewportOnlyAndLastSixSummaries`; `contextExceededIsCutOff`; `refusalIsRefused`; `terminalsReadyOnMacOS26WithoutVision` (fixed checker); `screensStillRequire27`; `settingsShowBothLines` (strings).
-- [ ] **Step 2:** FAIL. **Step 3:** implement; `@Generable GeneratedTerminalStep` under `@available(macOS 26.0, *)`. **Step 4:** PASS; build, then `otool -l "build/DerivedData/Build/Products/Debug/RemoteDeck Dev.app/Contents/MacOS/RemoteDeck Dev.debug.dylib" | grep -A2 FoundationModels` shows `LC_LOAD_WEAK_DYLIB`. **Step 5:** commit `feat(assistant): Apple on-device engine for terminal sessions`.
+- [ ] **Step 2:** FAIL. **Step 3:** implement; `@Generable GeneratedTerminalStep` under `@available(macOS 26.0, *)`. **Step 4:** PASS; build, then `otool -l "build/DerivedData/Build/Products/Debug/Do It Remotely Dev.app/Contents/MacOS/Do It Remotely Dev.debug.dylib" | grep -A2 FoundationModels` shows `LC_LOAD_WEAK_DYLIB`. **Step 5:** commit `feat(assistant): Apple on-device engine for terminal sessions`.
 
 ### Task 9: Panel, toolbar, wiring, strings
 
 **Files:**
-- Create: `RemoteDeck/Views/TerminalAssistantPanelView.swift`
-- Modify: `RemoteDeck/Views/TerminalSessionView.swift` (`.inspector`, 320 pt; sparkles toggle ⌘K in the toolbar group, shown when connected), `RemoteDeck/Session/SessionManager.swift` (`makeTerminalAssistant` closure, called in `terminal(for:)`; `sessionEnded()` before every terminal teardown path: close, suspend, network-loss close, reconnect, `Phase.ended`), `RemoteDeck/RemoteDeckApp.swift`, `RemoteDeck/Localization/Strings.swift`
-- Test: `RemoteDeckTests/TerminalAssistantPanelRenderingTests.swift` (offscreen PNGs in `$TMPDIR/RemoteDeckTerminalAssistantSnapshots/`), `StringsTests`
+- Create: `DoItRemotely/Views/TerminalAssistantPanelView.swift`
+- Modify: `DoItRemotely/Views/TerminalSessionView.swift` (`.inspector`, 320 pt; sparkles toggle ⌘K in the toolbar group, shown when connected), `DoItRemotely/Session/SessionManager.swift` (`makeTerminalAssistant` closure, called in `terminal(for:)`; `sessionEnded()` before every terminal teardown path: close, suspend, network-loss close, reconnect, `Phase.ended`), `DoItRemotely/DoItRemotelyApp.swift`, `DoItRemotely/Localization/Strings.swift`
+- Test: `DoItRemotelyTests/TerminalAssistantPanelRenderingTests.swift` (offscreen PNGs in `$TMPDIR/DoItRemotelyTerminalAssistantSnapshots/`), `StringsTests`
 
 **Interfaces:**
 - Consumes: Tasks 6–8.
@@ -196,10 +196,10 @@
 ### Task 10: Demo mode, docs, full verification
 
 **Files:**
-- Modify: `RemoteDeck/LibraryDemo/LibraryDemo.swift`, `LibraryDemoSSH.swift` (mode `ssh-assistant`: "Raspberry" connected, panel open, scripted engine: explains a canned `df -h`, proposes `du -sh /var/log/*`, Confirm types it, the fake shell prints a canned answer), `RemoteDeckTests/LibraryDemoTests.swift`, `RemoteDeckTests/AppUpdaterTests.swift` (mode list)
+- Modify: `DoItRemotely/LibraryDemo/LibraryDemo.swift`, `LibraryDemoSSH.swift` (mode `ssh-assistant`: "Raspberry" connected, panel open, scripted engine: explains a canned `df -h`, proposes `du -sh /var/log/*`, Confirm types it, the fake shell prints a canned answer), `DoItRemotelyTests/LibraryDemoTests.swift`, `DoItRemotelyTests/AppUpdaterTests.swift` (mode list)
 - Docs: `PRD.md`, `TRD.md` (Claude Assistant › Terminal), `AppFlow.md` (Terminal tab › Assistant Panel), `DesignBrief.md`, `BackendSchema.md` (`command`/`keys` kinds, payloads), `ImplementationPlan.md` (Step 9: T9.1…, traceability), `CLAUDE.md` (architecture bullet + demo mode in Commands; do not stage the unrelated RTK block), `README.md` (Features row)
 
 - [ ] **Step 1: Failing test:** `sshAssistantDemoUsesScriptedEngineOnly` (no `MessagesClient` transport, no FoundationModels checker other than `FixedAppleModelChecker`).
 - [ ] **Step 2:** FAIL. **Step 3:** implement; update docs in the same commit.
-- [ ] **Step 4: Full verification:** `xcodegen generate`; `xcodebuild … -allowProvisioningUpdates build` → BUILD SUCCEEDED; `xcodebuild … CODE_SIGNING_ALLOWED=NO test` → TEST SUCCEEDED (all suites); `swift test` in ClaudeKit, GhosttyVT, RemoteDeckCore, RFBKit, SSHKit → PASS; launch `-LibraryDemo ssh-assistant`, confirm the flow on screen.
+- [ ] **Step 4: Full verification:** `xcodegen generate`; `xcodebuild … -allowProvisioningUpdates build` → BUILD SUCCEEDED; `xcodebuild … CODE_SIGNING_ALLOWED=NO test` → TEST SUCCEEDED (all suites); `swift test` in ClaudeKit, GhosttyVT, DoItRemotelyCore, RFBKit, SSHKit → PASS; launch `-LibraryDemo ssh-assistant`, confirm the flow on screen.
 - [ ] **Step 5:** commit `feat(demo): ssh-assistant demo mode and docs`.

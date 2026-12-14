@@ -77,7 +77,7 @@ that must not move.
   must pass unmodified); `TerminalAssistantModel` uses the same helper. If extraction proves too
   invasive, the fallback is a copy plus an explicit invariant list with one terminal test per
   invariant (see Tests) — the builder decides, and says which.
-- **`TerminalAssistantModel`** (`RemoteDeck/Assistant/Terminal/`, `@MainActor @Observable`, one per
+- **`TerminalAssistantModel`** (`DoItRemotely/Assistant/Terminal/`, `@MainActor @Observable`, one per
   terminal tab, created by `SessionManager.terminal(for:)` through a `makeTerminalAssistant` closure,
   like `makeAssistant`): transcript, the loop, records, provider sync (`syncProvider()` between
   conversations only, as today).
@@ -263,6 +263,6 @@ lengths. Keys payload: the key names.
 - Whether `AssistantControl` is a real extraction or the copy-plus-invariants fallback.
 - Exact snapshot text format, prompt wording, the destructive-pattern list for the badge.
 - How `promptLine` emptiness is estimated without OSC 133.
-- File layout inside `RemoteDeck/Assistant/Terminal/` and which panel subviews are shared.
+- File layout inside `DoItRemotely/Assistant/Terminal/` and which panel subviews are shared.
 - Order of work; suggested: ClaudeKit tools + golden test → snapshot + settling → model + port →
   Claude engine → panel → Apple engine → demo → docs.

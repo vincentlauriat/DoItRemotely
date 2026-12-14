@@ -4,7 +4,7 @@
 // one-line hint under them. Finder paints the icons and their labels on top.
 //
 // Geometry, the same as Scripts/dmg-settings.py (dmgbuild): window 540 x 380, icon size 128,
-// RemoteDeck.app centred at (140, 200) and Applications at (400, 200), Finder coordinates (origin
+// Do It Remotely.app centred at (140, 200) and Applications at (400, 200), Finder coordinates (origin
 // top left). Exactly 540 x 380 pixels: drawn into an NSBitmapImageRep, never lockFocus (whose pixel
 // size follows the screen's backing scale, 1080 x 760 on a Retina display).
 //
@@ -63,7 +63,7 @@ ctx.fillPath()
 // Hint, below the icon labels.
 let paragraph = NSMutableParagraphStyle()
 paragraph.alignment = .center
-let hint = NSAttributedString(string: "Drag RemoteDeck to Applications to install it", attributes: [
+let hint = NSAttributedString(string: "Drag Do It Remotely to Applications to install it", attributes: [
     .font: NSFont.systemFont(ofSize: 13, weight: .medium),
     .foregroundColor: NSColor(srgbRed: 0.36, green: 0.40, blue: 0.47, alpha: 1),
     .paragraphStyle: paragraph,

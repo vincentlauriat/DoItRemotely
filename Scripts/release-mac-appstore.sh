@@ -1,5 +1,5 @@
 #!/bin/bash
-# release-mac-appstore.sh — archive the Mac App Store build of RemoteDeck (target RemoteDeckAppStore, no
+# release-mac-appstore.sh — archive the Mac App Store build of Do It Remotely (target DoItRemotelyAppStore, no
 # Sparkle), export a signed .pkg, check it, upload it to App Store Connect (TestFlight for Mac, then
 # review). The Developer ID DMG with Sparkle stays Scripts/release.sh.
 #
@@ -7,23 +7,23 @@
 #   ./Scripts/release-mac-appstore.sh               the same, then upload to App Store Connect
 #   ./Scripts/release-mac-appstore.sh --build 7     override CURRENT_PROJECT_VERSION for this archive only
 #
-# Version and build come from project.yml (RemoteDeckAppStore). The Mac and iOS apps share one App Store
+# Version and build come from project.yml (DoItRemotelyAppStore). The Mac and iOS apps share one App Store
 # Connect record but each platform has its own build numbers.
 #
 # Credentials and profile: as release-ios.sh (API key in ~/.config/notarytool/api-key.env;
-# Scripts/asc_profile.py reuses the MAC_APP_STORE profile "RemoteDeck Mac App Store"). The .pkg is signed
+# Scripts/asc_profile.py reuses the MAC_APP_STORE profile "Do It Remotely Mac App Store"). The .pkg is signed
 # with the "3rd Party Mac Developer Installer" identity, which must be in the login keychain.
 #
-# Output: build/macappstore/RemoteDeck.xcarchive and release/macappstore/RemoteDeck.pkg (git-ignored).
+# Output: build/macappstore/DoItRemotely.xcarchive and release/macappstore/DoItRemotely.pkg (git-ignored).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-PROJECT="RemoteDeck.xcodeproj"
-SCHEME="RemoteDeckAppStore"
+PROJECT="DoItRemotely.xcodeproj"
+SCHEME="DoItRemotelyAppStore"
 BUNDLE_ID="fr.vincentlauriat.remotedeck"
-ARCHIVE="build/macappstore/RemoteDeck.xcarchive"
+ARCHIVE="build/macappstore/DoItRemotely.xcarchive"
 EXPORT_DIR="release/macappstore"
 DERIVED="build/DerivedDataAppStore"
 EXPORT_OPTIONS="Scripts/ExportOptions-MacAppStore.plist"
@@ -76,13 +76,13 @@ read -r VERSION BUILD < <(
 import json, sys
 for target in json.load(sys.stdin):
     s = target["buildSettings"]
-    if s.get("TARGET_NAME") == "RemoteDeckAppStore":
+    if s.get("TARGET_NAME") == "DoItRemotelyAppStore":
         print(s["MARKETING_VERSION"], s["CURRENT_PROJECT_VERSION"]); break
 else:
-    sys.exit("RemoteDeckAppStore build settings not found")'
+    sys.exit("DoItRemotelyAppStore build settings not found")'
 )
 [ -n "${VERSION:-}" ] && [ -n "${BUILD:-}" ] || fail "could not read MARKETING_VERSION / CURRENT_PROJECT_VERSION"
-step "RemoteDeck for the Mac App Store $VERSION ($BUILD)"
+step "Do It Remotely for the Mac App Store $VERSION ($BUILD)"
 
 # --- Archive ----------------------------------------------------------------------------------------
 step "Archive (Release, generic macOS)"
@@ -97,7 +97,7 @@ xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release \
 step "App Store provisioning profile"
 read -r PROFILE_UUID SIGNING_SHA1 < <(
   NOTARY_KEY_ID="$NOTARY_KEY_ID" NOTARY_ISSUER_ID="$NOTARY_ISSUER_ID" NOTARY_KEY_PATH="$KEY_PATH" \
-    python3 -I Scripts/asc_profile.py "$BUNDLE_ID" "RemoteDeck Mac App Store" MAC_APP_STORE
+    python3 -I Scripts/asc_profile.py "$BUNDLE_ID" "Do It Remotely Mac App Store" MAC_APP_STORE
 )
 [ -n "${PROFILE_UUID:-}" ] && [ -n "${SIGNING_SHA1:-}" ] || fail "no App Store profile"
 echo "  profile $PROFILE_UUID, certificate $SIGNING_SHA1"
@@ -115,8 +115,8 @@ xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$EXPORT_DIR" \
 rm -rf "$OPTIONS_DIR"
 PKG="$(find "$EXPORT_DIR" -maxdepth 1 -name '*.pkg' | head -1)"
 [ -n "$PKG" ] && [ -s "$PKG" ] || fail "no .pkg in $EXPORT_DIR"
-[ "$PKG" = "$EXPORT_DIR/RemoteDeck.pkg" ] || mv "$PKG" "$EXPORT_DIR/RemoteDeck.pkg"
-PKG="$EXPORT_DIR/RemoteDeck.pkg"
+[ "$PKG" = "$EXPORT_DIR/DoItRemotely.pkg" ] || mv "$PKG" "$EXPORT_DIR/DoItRemotely.pkg"
+PKG="$EXPORT_DIR/DoItRemotely.pkg"
 
 # --- Check what will be uploaded --------------------------------------------------------------------
 step "Check the .pkg"
@@ -126,8 +126,8 @@ grep -q "3rd Party Mac Developer Installer" <<<"$PKG_SIGNATURE" \
 CHECK_DIR="$(mktemp -d)"
 trap 'rm -rf "$CHECK_DIR"' EXIT
 pkgutil --expand-full "$PKG" "$CHECK_DIR/pkg" >/dev/null
-APP="$(find "$CHECK_DIR/pkg" -maxdepth 4 -name 'RemoteDeck.app' -type d | head -1)"
-[ -n "$APP" ] || fail "no RemoteDeck.app in the .pkg"
+APP="$(find "$CHECK_DIR/pkg" -maxdepth 4 -name 'Do It Remotely.app' -type d | head -1)"
+[ -n "$APP" ] || fail "no Do It Remotely.app in the .pkg"
 codesign --verify --strict --deep "$APP" || fail "codesign --verify failed"
 codesign -d --entitlements :- "$APP" 2>/dev/null > "$CHECK_DIR/entitlements.plist"
 security cms -D -i "$APP/Contents/embedded.provisionprofile" > "$CHECK_DIR/profile.plist" 2>/dev/null \
@@ -138,7 +138,7 @@ grep -q '^Authority=Apple Distribution' <<<"$SIGNING" \
   || fail "the app is not signed with an Apple Distribution identity"
 [ ! -e "$APP/Contents/Frameworks/Sparkle.framework" ] || fail "Sparkle.framework is in the App Store build"
 # Capture first: a failing otool must fail the check, not let an empty pipe pass it.
-LINKS="$(otool -L "$APP/Contents/MacOS/RemoteDeck")" || fail "otool could not read the App Store binary"
+LINKS="$(otool -L "$APP/Contents/MacOS/Do It Remotely")" || fail "otool could not read the App Store binary"
 if grep -qi sparkle <<<"$LINKS"; then
   fail "the App Store binary links Sparkle"
 fi
@@ -159,6 +159,7 @@ def expect(label, actual, wanted):
     print(f"  {'ok ' if ok else 'BAD'} {label}: {actual!r}" + ("" if ok else f" (expected {wanted!r})"))
     if not ok: problems.append(label)
 expect("CFBundleIdentifier", info.get("CFBundleIdentifier"), bundle_id)
+expect("CFBundleDisplayName (the store name)", info.get("CFBundleDisplayName"), "Do It Remotely")
 expect("CFBundleShortVersionString", info.get("CFBundleShortVersionString"), version)
 expect("CFBundleVersion", info.get("CFBundleVersion"), build)
 expect("ITSAppUsesNonExemptEncryption", info.get("ITSAppUsesNonExemptEncryption"), False)

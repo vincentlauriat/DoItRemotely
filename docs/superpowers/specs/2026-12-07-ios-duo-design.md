@@ -1,4 +1,4 @@
-# RemoteDeck for iPhone Duo, iPhone and iPad — design
+# Do It Remotely for iPhone Duo, iPhone and iPad — design
 
 Date: 2026-12-07. Status: design, not implemented. Asked by Vincent ("peux tu en faire une version pour
 l'iPhone Duo ?"). His answers to the four framing questions: **(1)** SSH terminal *and* VNC/ARD screen
@@ -9,7 +9,7 @@ packages. Every other choice below is marked **(my call)**.
 ## Intent
 
 The iPhone Duo is Apple's first foldable iPhone (2026): a 5.4" outer screen, a 7.6" inner foldable
-screen, iOS 27.1. Vincent wants RemoteDeck on it: open a terminal on a Raspberry Pi or a server, or the
+screen, iOS 27.1. Vincent wants Do It Remotely on it: open a terminal on a Raspberry Pi or a server, or the
 screen of a Mac or a VNC desktop, from the phone, with the same library as on his Macs (iCloud Sync) and
 the same credentials (iCloud Keychain). Folded, it is a quick-check phone; unfolded, a small tablet;
 half-open on a table, a tiny laptop (remote screen on top, keyboard and trackpad below).
@@ -17,7 +17,7 @@ half-open on a table, a tiny laptop (remote screen on top, keyboard and trackpad
 ## Goals
 
 1. One universal iOS/iPadOS app target in this repository, reusing the five packages (RFBKit, SSHKit,
-   ClaudeKit, RemoteDeckCore, GhosttyVT) and the platform-free app-layer models.
+   ClaudeKit, DoItRemotelyCore, GhosttyVT) and the platform-free app-layer models.
 2. The Machine Library on iOS: list, groups, favourites, search, Machine Editor (every kind), Discovery
    (Bonjour), the same SwiftData stores and CloudKit container, so a machine added on the Mac appears on
    the phone and the reverse.
@@ -55,7 +55,7 @@ half-open on a table, a tiny laptop (remote screen on top, keyboard and trackpad
 - A session that reconnects (or worse, re-asks for a password) because the user folded or unfolded the
   phone.
 - Reading the user's clipboard without a tap: iOS shows its "Allow Paste" banner on every programmatic
-  read; RemoteDeck reads the pasteboard only on an explicit "Send clipboard" action.
+  read; Do It Remotely reads the pasteboard only on an explicit "Send clipboard" action.
 - A stuck modifier or a stuck mouse button on the remote machine after the app goes to the background.
 - Any change to the macOS app's behaviour, its tests or its release pipeline as a side effect of the port.
 
@@ -65,7 +65,7 @@ half-open on a table, a tiny laptop (remote screen on top, keyboard and trackpad
   and `GhosttyVT` **build for the iOS Simulator unchanged** once `.iOS` is added to `platforms`
   (`xcodebuild build -destination 'generic/platform=iOS Simulator'`). The libghostty-vt 1.0.0 XCFramework
   ships `ios-arm64` and `ios-arm64-simulator` slices.
-- `RemoteDeckCore` fails only on `KeychainStore.processHasKeychainAccessGroup`
+- `DoItRemotelyCore` fails only on `KeychainStore.processHasKeychainAccessGroup`
   (`SecTaskCreateFromSelf`, `SecTaskCopyValueForEntitlement` are macOS-only). On iOS the app always has
   its keychain access group and always uses the data-protection keychain; the file-keychain fallback, the
   legacy queries and the launch migration (`LocalPasswordMigration`) are macOS-only.
@@ -89,15 +89,15 @@ half-open on a table, a tiny laptop (remote screen on top, keyboard and trackpad
 
 ### Targets **(my call)**
 
-- `project.yml` gains an iOS application target **`RemoteDeckMobile`** (product name "RemoteDeck",
+- `project.yml` gains an iOS application target **`DoItRemotelyMobile`** (product name "Do It Remotely",
   universal iPhone + iPad, deployment target **iOS 26.0**; the hinge adapter is `@available(iOS 27.1, *)`)
-  and a hosted test target **`RemoteDeckMobileTests`**.
+  and a hosted test target **`DoItRemotelyMobileTests`**.
 - Source layout: the platform-free app-layer folders are compiled into both app targets through
   XcodeGen `sources` lists (no move of files, no new package): `Library`, `Discovery`, `Onboarding`,
   `Localization`, `Sync` (once decoupled), the `Session` and `SSH` models. iOS-only code lives in
-  `RemoteDeckMobile/` (`App`, `Views`, `Session` UIKit views, `Terminal` UIKit view, `Input`, `Fold`).
+  `DoItRemotelyMobile/` (`App`, `Views`, `Session` UIKit views, `Terminal` UIKit view, `Input`, `Fold`).
   macOS-only code stays where it is, excluded from the iOS target by path.
-- A later extraction into a `RemoteDeckAppCore` package stays possible but is not needed for v1; the
+- A later extraction into a `DoItRemotelyAppCore` package stays possible but is not needed for v1; the
   `sources` lists are the cheaper first step (the hosted macOS tests keep running unchanged).
 
 ### Decoupling the shared models (T10.2)
@@ -136,7 +136,7 @@ half-open on a table, a tiny laptop (remote screen on top, keyboard and trackpad
     (`prefersPointerLocked`) while the session has focus.
 - Clipboard: no polling. A toolbar "Send clipboard" reads `UIPasteboard` on tap (system paste control
   where available); remote cut text is offered as "Copy remote clipboard" (written only on tap) **(my call)**.
-- As built (T10.5a, 2026-12-08): `RemoteDeckMobile/Session/FramebufferUIView.swift` (the shared
+- As built (T10.5a, 2026-12-08): `DoItRemotelyMobile/Session/FramebufferUIView.swift` (the shared
   `FramebufferRenderer` and `FramebufferRedrawState`; `CADisplayLink` invalidated off-window, visible only
   outside the background; its own arrow at the remote pointer, since RFBKit asks for the cursor
   pseudo-encoding and the server no longer draws it), `TouchInputController.swift` (pure: touches with an
@@ -190,10 +190,10 @@ half-open on a table, a tiny laptop (remote screen on top, keyboard and trackpad
   As built (T10.4b): long press selects the word, dragging on extends, a tap clears; the edit menu has
   Copy and, while the keyboard is up, the system Paste; the accessory paste key is a `UIPasteControl`.
 - Forwards: started as on the Mac; "Open" uses an in-app `SFSafariViewController` so the app stays in the
-  foreground (Safari would suspend RemoteDeck and kill the listener).
+  foreground (Safari would suspend Do It Remotely and kill the listener).
 - SFTP: upload through `UIDocumentPickerViewController` (security-scoped URLs), download into the app's
   temporary folder, then the export picker. As built (T10.4b): uploads are picked as copies (removed at the
-  next pick); a download goes to a `RemoteDeck-export-` staging folder, `FileTransferPanels.downloadFinished(at:)`
+  next pick); a download goes to a `DoItRemotely-export-` staging folder, `FileTransferPanels.downloadFinished(at:)`
   (a no-op on the Mac) presents the export picker, and the folder goes once it answers (or at the next
   download). "Import Key…" opens the file in place, so no copy of a private key is written.
 - Keys: `sshKey.<id>` items are already synchronizable (iCloud Keychain): a machine created on the Mac
@@ -286,9 +286,9 @@ half-open on a table, a tiny laptop (remote screen on top, keyboard and trackpad
 ## Testing
 
 - Packages: `xcodebuild test -scheme <Pkg> -destination 'platform=iOS Simulator,name=iPhone Duo'` for
-  RFBKit, SSHKit, ClaudeKit, RemoteDeckCore, GhosttyVT in addition to `swift test` on macOS.
+  RFBKit, SSHKit, ClaudeKit, DoItRemotelyCore, GhosttyVT in addition to `swift test` on macOS.
 - Shared models: the existing macOS hosted suites unchanged; the platform-free suites (Library, Session,
-  Terminal, Discovery, Sync, Resilience, Localization) also compiled into `RemoteDeckMobileTests`.
+  Terminal, Discovery, Sync, Resilience, Localization) also compiled into `DoItRemotelyMobileTests`.
 - iOS-only: `FoldPostureTests` (pure), `TouchInputControllerTests` (gesture → RFB events, no stuck
   buttons), `AccessoryKeysTests`, `TerminalUIKeyTests`, lifecycle tests (`.background` → clean close,
   `.active` → one reconnect) with the fakes already used on macOS.

@@ -5,7 +5,7 @@ import PackageDescription
 // official prebuilt XCFramework (static library, C module `GhosttyVt`), pinned by URL and SHA-256 (the
 // spike report: the minisign signature was checked with Ghostty's release key, and this checksum is
 // `swift package compute-checksum` of that zip). No Zig in the build. `GhosttyEngine` is a thin Swift
-// layer over the C API with no UI: the app draws the cells (`RemoteDeck/SSH/TerminalSurface.swift`).
+// layer over the C API with no UI: the app draws the cells (`DoItRemotely/SSH/TerminalSurface.swift`).
 //
 // The Swift module is not named after the C module on purpose: `GhosttyVT` and `GhosttyVt` would
 // collide on a case-insensitive volume.

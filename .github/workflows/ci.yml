@@ -32,8 +32,8 @@ jobs:
         run: swift test
 
       # Also run by the app scheme below; kept as a fast, focused failure signal.
-      - name: RemoteDeckCore tests
-        working-directory: Packages/RemoteDeckCore
+      - name: DoItRemotelyCore tests
+        working-directory: Packages/DoItRemotelyCore
         run: swift test
 
       - name: ClaudeKit tests
@@ -49,6 +49,6 @@ jobs:
 
       - name: Build and test app scheme
         run: |
-          xcodebuild -project RemoteDeck.xcodeproj -scheme RemoteDeck \
+          xcodebuild -project DoItRemotely.xcodeproj -scheme DoItRemotely \
             -destination 'platform=macOS' -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO test

@@ -1,4 +1,4 @@
-// Modified for RemoteDeck (see Packages/Vendor/PATCHES.md).
+// Modified for Do It Remotely (see Packages/Vendor/PATCHES.md).
 //===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftNIO open source project
@@ -1121,7 +1121,7 @@ extension SSHConnectionStateMachine {
         }
     }
 
-    /// RemoteDeck patch (see Packages/Vendor/PATCHES.md): whether connection-layer messages (channel
+    /// Do It Remotely patch (see Packages/Vendor/PATCHES.md): whether connection-layer messages (channel
     /// messages, global requests and their replies) must wait. RFC 4253 §7.1: once a party has sent
     /// KEXINIT for a re-exchange, it sends nothing but transport and key exchange messages until it
     /// has sent NEWKEYS. In `.receivedKexInitWhenActive` our KEXINIT is about to leave, so waiting

@@ -6,11 +6,11 @@ Vincent's decision or a constraint of the existing app.
 
 ## Intent
 
-RemoteDeck becomes the one place for **all** of Vincent's machines. Today it opens screen sessions
+Do It Remotely becomes the one place for **all** of Vincent's machines. Today it opens screen sessions
 (Mac ARD, VNC, Anthropic computer use). Vincent also administers Linux machines without a desktop —
 Raspberry Pis (e.g. `raspcorse`, on the LAN) and an Azure VM (reached directly on its public address
 and through Tailscale) — and does so from Ghostty with `ssh`/`scp`. He wants those machines in the
-same Library, and **Connect opens an integrated SSH terminal inside RemoteDeck**, not an external
+same Library, and **Connect opens an integrated SSH terminal inside Do It Remotely**, not an external
 terminal app.
 
 Success: Vincent stops opening Ghostty to reach a Pi or the Azure VM; he picks the machine in the
@@ -27,14 +27,14 @@ UI in his browser through a tunnel.
    Ghostty's defaults: its default font, theme, cursor, rendering, scrollback behaviour.
 3. **Authentication**, per machine, one of:
    - password (Keychain, synchronizable, like Mac passwords);
-   - **key used in place** from `~/.ssh` (the user grants RemoteDeck access to the `~/.ssh` folder
+   - **key used in place** from `~/.ssh` (the user grants Do It Remotely access to the `~/.ssh` folder
      once);
-   - **imported key** stored in RemoteDeck's Keychain, synced through iCloud Keychain like machine
+   - **imported key** stored in Do It Remotely's Keychain, synced through iCloud Keychain like machine
      passwords, so another Mac on the same Apple ID connects too.
 4. **Host key verification** — first connection shows the host key fingerprint and asks to trust it
    (like `ssh`); a changed key **blocks** the connection with a clear warning. Host key types
    ed25519, ECDSA and RSA (`rsa-sha2-256/512`) must work: Vincent's `known_hosts` holds all three.
-   RemoteDeck keeps its own trusted-host list and **never writes** `~/.ssh/known_hosts`.
+   Do It Remotely keeps its own trusted-host list and **never writes** `~/.ssh/known_hosts`.
 5. **Local port forwarding** — saved per machine (e.g. Mac `localhost:8080` → the Pi's port 80),
    active while the machine's SSH session is open, with an "Open in browser" action. Use case: the
    Pi's web UI in Vincent's browser.
@@ -43,7 +43,7 @@ UI in his browser through a tunnel.
 
 ## Non-goals (v1)
 
-- A local shell / general-purpose terminal (RemoteDeck is not replacing Ghostty for local work).
+- A local shell / general-purpose terminal (Do It Remotely is not replacing Ghostty for local work).
 - A remote file browser (Finder-like tree); transfer is upload by drop and download by path only.
 - Jump hosts / `ProxyJump`, agent forwarding, remote (`-R`) and dynamic (`-D`) forwarding, X11.
   Vincent's `~/.ssh/config` uses none of these.
@@ -91,7 +91,7 @@ UI in his browser through a tunnel.
   forwards; hides scaling and clipboard settings that only make sense for screens. **(Claude's
   call)** Once the `~/.ssh` folder is granted, "Import from ~/.ssh/config" pre-fills name, host,
   user, port and key from a `Host` block.
-- Trusted host keys: RemoteDeck's own list. **(Claude's call)** It is local per Mac (not synced:
+- Trusted host keys: Do It Remotely's own list. **(Claude's call)** It is local per Mac (not synced:
   trust is a per-Mac judgement, consistent with `PublicAddressConsents`) and, when the `~/.ssh` grant
   exists, a host already present in `~/.ssh/known_hosts` with the same key is trusted without asking
   (read-only use of that file).
@@ -167,7 +167,7 @@ UI in his browser through a tunnel.
   does **(Vincent's call, 2026-11-11, reversing Claude's earlier "off")**: needed because programs that
   track the mouse (Claude Code, tmux mouse on, vim) copy through OSC 52. Only while the tab's window is
   key, plain text only, at most 1 MiB, standard clipboard only; OSC 52 reads stay unanswered (T5.3).
-- Keyboard capture: the terminal takes the keys a terminal needs; RemoteDeck's app shortcuts
+- Keyboard capture: the terminal takes the keys a terminal needs; Do It Remotely's app shortcuts
   (⌘1…⌘9, ⌘W, ⌘Y…) keep working. The screen-session system-shortcut tap does not apply.
 
 ### Port forwarding

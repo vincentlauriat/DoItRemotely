@@ -96,7 +96,7 @@ public struct RequestConfiguration: Sendable, Equatable {
             "The remote machine is a Linux (X11) desktop. Use ctrl for shortcuts (ctrl+c, ctrl+v); super is the Windows key."
         }
         return """
-            You are the Claude Assistant of RemoteDeck, a VNC client on the user's Mac. The screenshots show \
+            You are the Claude Assistant of Do It Remotely, a VNC client on the user's Mac. The screenshots show \
             the screen of a remote machine that the user is connected to. \(machine)
             The user confirms every action before it runs, except screenshot, zoom, cursor_position and wait. \
             An action the user skipped comes back as an error result: do not try it again, say what you \

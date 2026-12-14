@@ -1,4 +1,4 @@
-// Modified for RemoteDeck (see Packages/Vendor/PATCHES.md).
+// Modified for Do It Remotely (see Packages/Vendor/PATCHES.md).
 //===----------------------------------------------------------------------===//
 //
 // This source file is part of the SwiftNIO open source project
@@ -252,7 +252,7 @@ struct SSHKeyExchangeStateMachine {
         case .keyExchangeInitSent(exchange: var exchanger, negotiated: let negotiated):
             switch self.role {
             case .client:
-                // RemoteDeck patch (RFC 8332 §3, see Packages/Vendor/PATCHES.md): an rsa-sha2-* host key
+                // Do It Remotely patch (RFC 8332 §3, see Packages/Vendor/PATCHES.md): an rsa-sha2-* host key
                 // algorithm carries a key blob typed "ssh-rsa".
                 let rfc8332 = negotiated.negotiatedHostKeyAlgorithm.hasPrefix("rsa-sha2-") && message.hostKey.keyPrefix.elementsEqual("ssh-rsa".utf8)
                 guard rfc8332 || message.hostKey.keyPrefix.elementsEqual(negotiated.negotiatedHostKeyAlgorithm.utf8) else {

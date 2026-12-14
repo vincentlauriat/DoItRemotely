@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Find or create an App Store provisioning profile for RemoteDeck (T10.10, iOS and Mac App Store).
+"""Find or create an App Store provisioning profile for Do It Remotely (T10.10, iOS and Mac App Store).
 
 Used by release-ios.sh. The Xcode account is not reachable from a script, and the App Store Connect API
 key is not given cloud-managed distribution certificates, so automatic export finds no App Store profile.

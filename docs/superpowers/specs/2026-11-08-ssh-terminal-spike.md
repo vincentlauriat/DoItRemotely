@@ -145,7 +145,7 @@ Both were measured with release builds and stripped binaries (`strip -x`) agains
 | Component | Build time added | Binary size added |
 |---|---|---|
 | libghostty-vt 1.0.0 (prebuilt XCFramework, terminal, render state and key encoder used) | ≈ 0 (link only). From source with Zig: +80 s, once per version. | **+1.2 MB** (51 KB → 1.21 MB). This is a floor: dead-stripping removed the unused API. Upper bound ≈ 2.1 MB, the size of the full dylib. |
-| Citadel 0.12.0 stack (NIO, swift-nio-ssh, swift-crypto/BoringSSL, BigInt, …) | **Absolute, not a delta** (no baseline without Citadel was measured): the clean release build of the spike app with Citadel and libghostty took 38 s, and the SizeProbe package with all three probes took 43 s. libghostty is link-only, so nearly all of that is the Citadel stack compiling. | **+8.4 MB** (51 KB → 8.49 MB). RemoteDeck uses neither NIO nor swift-crypto today, so all of it is new. |
+| Citadel 0.12.0 stack (NIO, swift-nio-ssh, swift-crypto/BoringSSL, BigInt, …) | **Absolute, not a delta** (no baseline without Citadel was measured): the clean release build of the spike app with Citadel and libghostty took 38 s, and the SizeProbe package with all three probes took 43 s. libghostty is link-only, so nearly all of that is the Citadel stack compiling. | **+8.4 MB** (51 KB → 8.49 MB). Do It Remotely uses neither NIO nor swift-crypto today, so all of it is new. |
 
 ## Licences
 
@@ -153,7 +153,7 @@ All licences found allow a public repo and binary distribution.
 
 - **libghostty-vt:** MIT. Linked third-party code: highway (Apache-2.0 OR BSD-3-Clause), simdutf (Apache-2.0 OR MIT), uucode (MIT AND Unicode-3.0), wuffs (Apache-2.0 OR MIT) and translate_c (MIT). Ship their notices.
 - **SSH stack:** Citadel (MIT), swift-nio-ssh, swift-nio, swift-crypto, swift-log, swift-atomics, swift-collections, swift-system and swift-asn1 (Apache-2.0), and BigInt (MIT). swift-crypto embeds BoringSSL (OpenSSL/ISC-style licence).
-- **JetBrains Mono:** SIL OFL 1.1. It is Ghostty's default font and is not shipped with macOS, so RemoteDeck must bundle it. OFL allows bundling.
+- **JetBrains Mono:** SIL OFL 1.1. It is Ghostty's default font and is not shipped with macOS, so Do It Remotely must bundle it. OFL allows bundling.
 - **Ghostty themes:** from iTerm2-Color-Schemes (MIT).
 
 ## Ghostty defaults (read from the v1.4.0 source)
