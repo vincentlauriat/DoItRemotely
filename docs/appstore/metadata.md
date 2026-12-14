@@ -99,3 +99,13 @@ No account or sign-in is needed. Every feature works on a machine you add yourse
 - Local Network permission: used to reach machines on the user's network and to discover them with Bonjour.
 - The optional Claude assistant calls api.anthropic.com with the user's own API key, only when the user asks; every action needs confirmation.
 - Encryption: SSH (swift-nio-ssh, Citadel) and HTTPS only, for authentication and transport.
+
+## Export compliance (2026-12-14)
+
+Answer: **exempt** (`ITSAppUsesNonExemptEncryption = NO`, already in every build).
+
+- Confidentiality of user data goes through Apple's own cryptography only: the SSH transport (swift-nio-ssh: AES-GCM, ECDH/Curve25519) uses swift-crypto's `Crypto`, which is CryptoKit on Apple platforms; HTTPS (Claude API, Help) uses URLSession.
+- The third-party crypto code linked in (BoringSSL inside swift-crypto's `_CryptoExtras`, vendored Citadel) is used only for authentication: RSA signatures, decrypting the user's own OpenSSH key file (bcrypt + AES-CTR), and the Apple Remote Desktop Diffie-Hellman password exchange (CommonCrypto). EAR Cat. 5 Part 2, Note 3 / 5A002 Technical Note: authentication, including protection of keys and passwords, is not controlled.
+- No proprietary or non-standard algorithm.
+- Consequence: no ERN, no annual self-classification report, no French ANSSI declaration needed.
+- Revisit if a build ever encrypts data with code outside the OS (for example Citadel's `aes128-ctr` transport, SFTP-level encryption, or a non-Apple TLS stack).
