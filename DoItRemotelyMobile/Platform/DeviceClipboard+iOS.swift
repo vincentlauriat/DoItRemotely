@@ -24,7 +24,7 @@ extension LibraryDemo {
     }
 
     /// What the demo's Paste button sends, in place of the user's clipboard.
-    static let pastedText = "Hello from DoItRemotely"
+    static let pastedText = "Hello from Do It Remotely"
 }
 #endif
 

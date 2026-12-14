@@ -131,7 +131,7 @@ final class SFTPMessageSerializer: MessageToByteEncoder {
             out.writeInteger(rename.requestId)
             out.writeSSHString(rename.oldPath)
             out.writeSSHString(rename.newPath)
-            // DoItRemotely: SFTP v3 SSH_FXP_RENAME has no flags field (it appeared in v5), so none is
+            // Do It Remotely: SFTP v3 SSH_FXP_RENAME has no flags field (it appeared in v5), so none is
             // written; `rename.flags` is ignored on the wire.
         }
         

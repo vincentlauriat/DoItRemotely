@@ -383,7 +383,7 @@ struct SFTPMessageParser: ByteToMessageDecoder {
             else {
                 throw SFTPError.invalidPayload(type: type)
             }
-            // DoItRemotely: v3 has no flags field; read one only when a client sent it anyway.
+            // Do It Remotely: v3 has no flags field; read one only when a client sent it anyway.
             let flags = payload.readInteger(as: UInt32.self) ?? 0
 
             message = .rename(

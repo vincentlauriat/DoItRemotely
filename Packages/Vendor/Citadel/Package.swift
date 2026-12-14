@@ -1,7 +1,7 @@
 // swift-tools-version:5.9
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 //
-// Vendored Citadel 0.12.0 (a054a77e), changed for DoItRemotely: see ../PATCHES.md.
+// Vendored Citadel 0.12.0 (a054a77e), changed for Do It Remotely: see ../PATCHES.md.
 
 import PackageDescription
 
@@ -18,7 +18,7 @@ let package = Package(
         ),
     ],
     dependencies: [
-        // DoItRemotely: the vendored, patched swift-nio-ssh 0.3.5 instead of
+        // Do It Remotely: the vendored, patched swift-nio-ssh 0.3.5 instead of
         // https://github.com/Joannis/swift-nio-ssh.git "0.3.4" ..< "0.4.0".
         .package(path: "../swift-nio-ssh"),
         .package(url: "https://github.com/apple/swift-log.git", from: "1.0.0"),

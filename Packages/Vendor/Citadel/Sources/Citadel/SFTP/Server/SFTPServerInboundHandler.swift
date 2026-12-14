@@ -76,7 +76,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
         }.flatMap { handle in
             context.writeAndFlush(NIOAny(handle))
         }.flatMapError { error in
-            // DoItRemotely: a failed open is answered with SSH_FXP_STATUS (upstream sent nothing).
+            // Do It Remotely: a failed open is answered with SSH_FXP_STATUS (upstream sent nothing).
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
@@ -260,7 +260,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
                 ))
             )
         }.flatMapError { error in
-            // DoItRemotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
+            // Do It Remotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
@@ -281,7 +281,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
                 ))
             )
         }.flatMapError { error in
-            // DoItRemotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
+            // Do It Remotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
@@ -302,7 +302,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
                 ))
             )
         }.flatMapError { error in
-            // DoItRemotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
+            // Do It Remotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
@@ -331,7 +331,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
         }.flatMap { handle in
             context.writeAndFlush(NIOAny(handle))
         }.flatMapError { error in
-            // DoItRemotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
+            // Do It Remotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
@@ -425,7 +425,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
                 )
             )
         }.flatMapError { error in
-            // DoItRemotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
+            // Do It Remotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
@@ -479,7 +479,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
                 )
             )
         }.flatMapError { error in
-            // DoItRemotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
+            // Do It Remotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
@@ -505,7 +505,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
                 )
             )
         }.flatMapError { error in
-            // DoItRemotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
+            // Do It Remotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
@@ -532,7 +532,7 @@ final class SFTPServerInboundHandler: ChannelInboundHandler {
                 )
             )
         }.flatMapError { error in
-            // DoItRemotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
+            // Do It Remotely: answer with SSH_FXP_STATUS instead of leaving the request unanswered.
             self.remoteDeckReplyStatus(for: error, requestId: command.requestId, context: context)
         }
     }
