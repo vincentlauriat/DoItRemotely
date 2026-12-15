@@ -109,3 +109,13 @@ Answer: **exempt** (`ITSAppUsesNonExemptEncryption = NO`, already in every build
 - No proprietary or non-standard algorithm.
 - Consequence: no ERN, no annual self-classification report, no French ANSSI declaration needed.
 - Revisit if a build ever encrypts data with code outside the OS (for example Citadel's `aes128-ctr` transport, SFTP-level encryption, or a non-Apple TLS stack).
+
+## Mac App Store review, 1.2.0 (7) (2026-12-15)
+
+The first Mac submission was rejected by Apple's automated analysis on two points: guideline 2.1 (the `network.server` entitlement "without matching functionality") and guideline 2.4.5 (suspected "VPN functionality"). No code change was needed: the same build was resubmitted on 2026-12-15 after we replied in App Store Connect. The text below was added to the end of the Mac version's App Review notes; the reply in the review thread said the same thing in more detail. If the iOS build, which has the same entitlement and SSH forwards, ever gets the same questions, give the same answer.
+
+> NETWORK SERVER ENTITLEMENT: SSH sessions support local port forwarding (like "ssh -L"). For each saved rule (e.g. local 8080 -> remote port 80) the app listens on the loopback interface only (127.0.0.1 and ::1, never external interfaces) and tunnels accepted connections through the user's SSH session to their own server, e.g. to open a router's web UI at http://localhost:8080. This needs com.apple.security.network.server. To test: add a forward in an SSH machine's editor, connect, then "Open in Browser" in the session toolbar's network menu.
+>
+> NO VPN: The app has no VPN functionality. It uses no NetworkExtension or VPN/packet-tunnel API and does not route or inspect device traffic; the only tunnelling is per-port SSH forwarding started by the user. The app collects no user information; nothing is sent to us or any third party. Connections go directly to machines the user configures; saved machines sync only through the user's private iCloud database.
+
+Keep `network.server`: removing it breaks the port forwards. Any future use of NetworkExtension would make the VPN answer above false.
