@@ -59,7 +59,9 @@ It is a native SwiftUI + AppKit app with its own RFB/VNC protocol library (Apple
 
 ## Install
 
-Download the latest `DoItRemotely-<version>.dmg` from the [GitHub Releases page](https://github.com/vincentlauriat/DoItRemotely/releases/latest), open it and drag **Do It Remotely** to **Applications**.
+**iPhone and iPad** (iOS / iPadOS 26): install Do It Remotely for free from the [App Store](https://apps.apple.com/app/id6846721809); updates come through the App Store. The Mac App Store version is in review.
+
+**Mac**: download the latest `DoItRemotely-<version>.dmg` from the [GitHub Releases page](https://github.com/vincentlauriat/DoItRemotely/releases/latest), open it and drag **Do It Remotely** to **Applications**.
 
 Requires **macOS 15 Sequoia or later**. The DMG is signed with an Apple Developer ID, built with the Hardened Runtime and sandboxed, then notarized and stapled by Apple: it opens with a double-click, without a Gatekeeper warning, even offline. After that, **Do It Remotely › Check for Updates…** (Sparkle) installs new versions; it also checks once a day.
 
