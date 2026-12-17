@@ -207,17 +207,17 @@ public struct ClientViewport: Equatable, Sendable {
     public static let sessionToolbarHeight: Double = 52
 
     /// iPhone: the remote desktop is twice the screen's size in points (Vincent, 2026-12-18), so a
-    /// phone gets a usable desktop (1280×800 on the Duo) with text half the size, zoomable by pinch.
+    /// phone gets a usable desktop (1280×960 on the Duo open in portrait) with text half the size, zoomable by pinch.
     public static let phoneEnlargement: Double = 2
 
-    /// iPhone and iPad (design › Viewport on iOS): always landscape, the screen's longer side as the
-    /// width (a Mac's modes are landscape; a portrait viewport would pick a tiny mode), minus the
+    /// iPhone and iPad (design › Viewport on iOS): the screen as held when the session connects
+    /// (Vincent, 2026-12-17: a portrait Duo gets a narrower desktop that fills its width), minus the
     /// session's bar, times `enlargement` (`phoneEnlargement` on iPhone, 1 on iPad, as on a Mac).
+    /// Turning the device later does not adapt again.
     public static func touchScreen(width: Double, height: Double, scale: Double,
                                    enlargement: Double) -> ClientViewport {
-        let usableHeight = max(min(width, height) - sessionToolbarHeight, 0)
-        return ClientViewport(width: max(width, height) * enlargement, height: usableHeight * enlargement,
-                              backingScale: scale / enlargement)
+        ClientViewport(width: width * enlargement, height: max(height - sessionToolbarHeight, 0) * enlargement,
+                       backingScale: scale / enlargement)
     }
 }
 

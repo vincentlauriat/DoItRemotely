@@ -16,6 +16,9 @@ import DoItRemotelyCore
 /// past the view on an axis, the framebuffer is clipped there and `scrollOffset` picks the visible part,
 /// as in `actual` mode.
 ///
+/// `alignsTop` (iOS, the software keyboard over the view's bottom): a framebuffer shorter than the view
+/// sits at its top instead of its middle, so the keyboard covers its bottom only, not a letterbox band.
+///
 /// The content origin is snapped to the device-pixel grid so 1:1 drawing samples whole texels.
 struct FramebufferGeometry: Equatable {
     let remoteWidth: Int
@@ -24,19 +27,21 @@ struct FramebufferGeometry: Equatable {
     let backingScale: CGFloat
     let mode: ScalingMode
     let zoom: CGFloat
+    let alignsTop: Bool
     /// Points per remote pixel.
     let scale: CGFloat
     /// The framebuffer in view points; in `actual` mode it may extend past the view.
     let contentRect: CGRect
 
     init(remoteWidth: Int, remoteHeight: Int, viewSize: CGSize, backingScale: CGFloat,
-         mode: ScalingMode, scrollOffset: CGPoint = .zero, zoom: CGFloat = 1) {
+         mode: ScalingMode, scrollOffset: CGPoint = .zero, zoom: CGFloat = 1, alignsTop: Bool = false) {
         self.remoteWidth = remoteWidth
         self.remoteHeight = remoteHeight
         self.viewSize = viewSize
         self.backingScale = backingScale
         self.mode = mode
         self.zoom = zoom
+        self.alignsTop = alignsTop
         let remote = CGSize(width: remoteWidth, height: remoteHeight)
         switch mode {
         case .fit:
@@ -48,11 +53,12 @@ struct FramebufferGeometry: Equatable {
         let content = CGSize(width: remote.width * scale, height: remote.height * scale)
         let snap = { (value: CGFloat) in (value * backingScale).rounded(.down) / backingScale }
         // Centered when it fits on that axis, otherwise shifted left/up by the clamped offset.
-        func origin(view: CGFloat, content: CGFloat, offset: CGFloat) -> CGFloat {
-            content <= view ? snap((view - content) / 2) : -snap(min(max(offset, 0), content - view))
+        func origin(view: CGFloat, content: CGFloat, offset: CGFloat, top: Bool = false) -> CGFloat {
+            content <= view ? (top ? 0 : snap((view - content) / 2)) : -snap(min(max(offset, 0), content - view))
         }
         contentRect = CGRect(x: origin(view: viewSize.width, content: content.width, offset: scrollOffset.x),
-                             y: origin(view: viewSize.height, content: content.height, offset: scrollOffset.y),
+                             y: origin(view: viewSize.height, content: content.height, offset: scrollOffset.y,
+                                       top: alignsTop),
                              width: content.width, height: content.height)
     }
 

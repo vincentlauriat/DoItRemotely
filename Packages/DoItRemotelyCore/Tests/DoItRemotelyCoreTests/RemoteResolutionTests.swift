@@ -125,22 +125,28 @@ struct RemoteResolutionTests {
                 == DisplayMode(width: 1600, height: 900, hz: 60, colorDepth: 8, scaling: false))
     }
 
-    /// The iPhone Duo (466×678 pt, @3x), held either way: the landscape viewport ×2 (1356×828), 1280×800.
-    @Test func duoGets1280x800InEitherOrientation() throws {
-        let expected = DisplayMode(width: 1280, height: 800, hz: 60, colorDepth: 8, scaling: false)
-        let portrait = ClientViewport.touchScreen(width: 466, height: 678, scale: 3,
-                                                  enlargement: ClientViewport.phoneEnlargement)
-        let landscape = ClientViewport.touchScreen(width: 678, height: 466, scale: 3,
-                                                   enlargement: ClientViewport.phoneEnlargement)
-        #expect(portrait == landscape)
-        #expect(portrait == ClientViewport(width: 1356, height: 828, backingScale: 1.5))
-        #expect(try choose(portrait) == expected)
+    /// iPhone (×2) and iPad (×1) as held at connect (design › Viewport on iOS), on minim6.
+    @Test(arguments: [
+        // Duo open (669×951 pt, @3x), portrait then landscape.
+        (669.0, 951.0, 3.0, ClientViewport.phoneEnlargement, 1280, 1024, false),
+        (951.0, 669.0, 3.0, ClientViewport.phoneEnlargement, 1600, 1200, false),
+        // Duo folded, outer display (466×678 pt).
+        (466.0, 678.0, 3.0, ClientViewport.phoneEnlargement, 800, 600, false),
+        (678.0, 466.0, 3.0, ClientViewport.phoneEnlargement, 1280, 800, false),
+        // iPad 13" (1032×1376 pt, @2x): the Mac's rule.
+        (1376.0, 1032.0, 2.0, 1.0, 1280, 960, true),
+        (1032.0, 1376.0, 2.0, 1.0, 1024, 768, true),
+    ])
+    func touchScreenPicks(width: Double, height: Double, scale: Double, enlargement: Double,
+                          expectedWidth: Int, expectedHeight: Int, scaling: Bool) throws {
+        let viewport = ClientViewport.touchScreen(width: width, height: height, scale: scale, enlargement: enlargement)
+        #expect(try choose(viewport) == DisplayMode(width: expectedWidth, height: expectedHeight, hz: 60,
+                                                    colorDepth: 8, scaling: scaling))
     }
 
-    /// An iPad 13" (1032×1376 pt, @2x) keeps the Mac's rule (1376×980): 1280×960, Retina.
-    @Test func iPadThirteenInchGets1280x960() throws {
-        let viewport = ClientViewport.touchScreen(width: 1032, height: 1376, scale: 2, enlargement: 1)
-        #expect(try choose(viewport) == DisplayMode(width: 1280, height: 960, hz: 60, colorDepth: 8, scaling: true))
+    @Test func touchScreenTakesTheBarOffThenEnlarges() {
+        #expect(ClientViewport.touchScreen(width: 669, height: 951, scale: 3, enlargement: 2)
+                == ClientViewport(width: 1338, height: 1798, backingScale: 1.5))
     }
 
     @Test func aWideViewportKeepsTheCurrentMode() throws {

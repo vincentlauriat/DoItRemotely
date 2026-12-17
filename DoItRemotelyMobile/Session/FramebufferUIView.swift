@@ -65,6 +65,7 @@ final class FramebufferUIView: UIView, UIKeyInput, UIGestureRecognizerDelegate, 
         didSet {
             guard showsSoftwareKeyboard != oldValue else { return }
             reloadInputViews()
+            redraw.contentChanged()   // the framebuffer moves to the top (or back to the middle)
             if showsSoftwareKeyboard, !isFirstResponder { _ = becomeFirstResponder() }
             onSoftwareKeyboardChange?(showsSoftwareKeyboard)
         }
@@ -97,6 +98,7 @@ final class FramebufferUIView: UIView, UIKeyInput, UIGestureRecognizerDelegate, 
     var usesInlineAccessory = false {
         didSet {
             guard usesInlineAccessory != oldValue else { return }
+            redraw.contentChanged()
             if isFirstResponder { reloadInputViews() }
         }
     }
@@ -200,7 +202,7 @@ final class FramebufferUIView: UIView, UIKeyInput, UIGestureRecognizerDelegate, 
         let viewSize = CGSize(width: redraw.drawableSize.width / scale, height: redraw.drawableSize.height / scale)
         return FramebufferGeometry(remoteWidth: size.width, remoteHeight: size.height, viewSize: viewSize,
                                    backingScale: scale, mode: scalingMode, scrollOffset: redraw.scrollOffset,
-                                   zoom: zoom)
+                                   zoom: zoom, alignsTop: showsSoftwareKeyboard && !usesInlineAccessory)
     }
 
     @objc private func displayLinkFired(_ link: CADisplayLink) {

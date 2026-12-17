@@ -17,6 +17,24 @@ struct FramebufferGeometryTests {
         #expect(geometry.remotePixel(forViewPoint: CGPoint(x: 959.9, y: 749.9))! == (1919, 1079))
     }
 
+    /// iOS with the software keyboard up: a 4:3 desktop in a portrait view sits at the top; the
+    /// horizontal placement and a framebuffer taller than the view are unchanged.
+    @Test func alignsTopPutsAShortFramebufferAtTheTop() {
+        let view = CGSize(width: 669, height: 900)
+        let top = FramebufferGeometry(remoteWidth: 1600, remoteHeight: 1200, viewSize: view, backingScale: 3,
+                                      mode: .fit, alignsTop: true)
+        let middle = FramebufferGeometry(remoteWidth: 1600, remoteHeight: 1200, viewSize: view, backingScale: 3,
+                                         mode: .fit)
+        #expect(top.contentRect.minY == 0)
+        #expect(middle.contentRect.minY > 0)
+        #expect(top.contentRect.size == middle.contentRect.size)
+        #expect(top.contentRect.minX == middle.contentRect.minX)
+        #expect(top.remotePixel(forViewPoint: CGPoint(x: 1, y: 1))! == (2, 2))
+        let zoomed = FramebufferGeometry(remoteWidth: 1600, remoteHeight: 1200, viewSize: view, backingScale: 3,
+                                         mode: .fit, scrollOffset: CGPoint(x: 0, y: 50), zoom: 3, alignsTop: true)
+        #expect(zoomed.contentRect.minY == -50)   // taller than the view: the offset as before
+    }
+
     @Test func fitPillarboxesATallFramebuffer() {
         let geometry = FramebufferGeometry(remoteWidth: 1000, remoteHeight: 2400, viewSize: CGSize(width: 800, height: 600),
                                            backingScale: 1, mode: .fit)

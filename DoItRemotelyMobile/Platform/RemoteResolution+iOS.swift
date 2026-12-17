@@ -8,8 +8,8 @@ import DoItRemotelyCore
 
 extension ClientViewport {
     /// The screen of the foreground scene (the screen, not the window: on iPad the session window
-    /// opens after the adaptation, and Split View shares the screen), always taken landscape, ×2 on
-    /// iPhone (`ClientViewport.touchScreen`).
+    /// opens after the adaptation, and Split View shares the screen), as held now (`UIScreen.bounds`
+    /// follows the interface orientation), ×2 on iPhone (`ClientViewport.touchScreen`).
     @MainActor
     static func sessionWindowOnCurrentScreen() -> ClientViewport? {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }

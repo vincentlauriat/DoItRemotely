@@ -44,6 +44,6 @@ enum FramebufferZoom {
     static func rezoomed(_ geometry: FramebufferGeometry, zoom: CGFloat, scrollOffset: CGPoint) -> FramebufferGeometry {
         FramebufferGeometry(remoteWidth: geometry.remoteWidth, remoteHeight: geometry.remoteHeight,
                             viewSize: geometry.viewSize, backingScale: geometry.backingScale, mode: geometry.mode,
-                            scrollOffset: scrollOffset, zoom: zoom)
+                            scrollOffset: scrollOffset, zoom: zoom, alignsTop: geometry.alignsTop)
     }
 }
