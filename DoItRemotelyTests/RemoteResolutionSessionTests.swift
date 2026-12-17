@@ -133,6 +133,29 @@ struct RemoteResolutionSessionTests {
         await model.close()
     }
 
+    /// iOS background and back (`ForegroundLifecycle` → sleep, wake): the remote keeps the adapted
+    /// mode, nothing is restored or adapted again, and the badge agrees with the remote.
+    @Test func sleepAndWakeKeepTheAdaptedMode() async throws {
+        let first = FakeSessionConnection(log: log)
+        let second = FakeSessionConnection(log: log)
+        let (model, made) = session([first, second])
+        model.connect()
+        await firstFrame(model, first)
+        #expect(model.adaptedMode == Self.lowered)
+
+        model.suspendForSleep()
+        #expect(await waitUntil { model.phase == .waiting(.asleep) })
+        model.resumeAfterWake()
+        #expect(await waitUntil { made.value == 2 })
+        await firstFrame(model, second)
+        #expect(adjuster.adaptCount == 1)
+        #expect(adjuster.restoreCount == 0)
+        #expect(model.adaptedMode == Self.lowered)
+        #expect(ledger.entry(for: mac.id) != nil)   // restored only by the close
+        await model.close()
+        #expect(await waitUntil { adjuster.restoreCount == 1 })
+    }
+
     @Test func retryAfterAFailedConnectDoesNotAdaptAgain() async throws {
         let first = FakeSessionConnection(log: log, connectResult: .failure(.network("no route")))
         let second = FakeSessionConnection(log: log)

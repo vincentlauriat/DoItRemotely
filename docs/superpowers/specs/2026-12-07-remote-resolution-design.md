@@ -74,7 +74,15 @@ Input: the parsed modes of the main display, its current mode, and the client vi
 5. If the pick is the current mode, nothing is changed (and nothing will be restored).
 
 On minim6: a 1512×945 MacBook viewport → 1280×800 (16:10, `scaling:off`); a 1600×1000 one → 1600×900;
-the iPhone Duo unfolded (Step 10) gets the same treatment from its scene size.
+iOS and iPadOS (2026-12-18, Vincent chose ×2 on iPhone): the viewport is the screen of the
+foreground scene (not the window: on iPad the session window opens after the adaptation, and Split
+View shares the screen), always taken landscape, its longer side as the width (a Mac's modes are all
+landscape; a portrait Duo would pick 400×300), minus the session bar (52 pt), times 2 on iPhone
+(`ClientViewport.phoneEnlargement`: text half the size, zoomable by pinch) and 1 on iPad. On minim6:
+the Duo (466×678 pt) → 1356×828 → 1280×800; an iPad 13" (1032×1376 pt) → 1376×980 → 1280×960.
+In the background the session sleeps (`ForegroundLifecycle`) and keeps the adapted mode; the wake
+reconnect is automatic and does not adapt again. A session closed in the app restores; an app killed
+in the background restores at the next launch (`retryPendingResolutionRestores`). No ⌘Q hook.
 
 **Viewport (my call):** the visible frame of the screen the session window is on, minus the session
 toolbar (52 pt): the size the window has when zoomed, which is how a remote desktop is used.

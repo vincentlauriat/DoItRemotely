@@ -68,7 +68,7 @@ Changing kind, host, port, user or password clears a Test result (and cancels a 
 
 #### Remote resolution (Mac ARD, post-1.0, Step 11)
 
-Section "Remote resolution", Mac (ARD) kind only: toggle "Adapt to this window" and a picker of the Library's SSH machines (the one at the same host preselected), help "Needs displayplacer on the remote Mac (brew install displayplacer)".
+Section "Remote resolution", Mac (ARD) kind only: toggle "Adapt to this window" and a picker of the Library's SSH machines (the one at the same host preselected), help "Needs displayplacer on the remote Mac (brew install displayplacer)". On iPhone and iPad the toggle reads "Adapt to this device".
 
 | Action | Trigger | Validation | Loading | Success | Error | Next |
 |---|---|---|---|---|---|---|
@@ -121,6 +121,7 @@ Saving with another host or port forgets the old `host:port`'s trusted keys (unl
 |---|---|---|---|---|---|---|
 | Adapt | A user-started Connect (not an automatic reconnect) of a Mac with "Adapt to this window", once per window | The SSH machine exists, its host key is trusted (no sheet here) | The Connect overlay reads "Adapting the resolution…" (≤ 20 s), then "Connecting to <name>…" | Toolbar badge with the mode ("1280×800"; help "Remote resolution adapted, restored when this window closes") | Non-blocking notice under the toolbar ("Resolution not adapted: …", design › Errors shown); the session connects at the current resolution | — |
 | Restore Resolution Now | Badge menu | — | — | Original mode back, badge gone, the session stays | Notice | — |
+| (iOS) Adapted mode | The session's display menu shows the mode and "Restore Resolution Now" (help "…restored when the session closes"); the notice sits under the navigation bar; in the background the mode is kept | — | — | — | — | — |
 | Restore on close | Window close, ⌘Q (termination delayed ≤ 5 s), next launch after a crash | — | — | Original mode back on the remote Mac | Kept pending, retried at next launch or next connect of that machine | — |
 
 #### Terminal tab (SSH machines, post-1.0)

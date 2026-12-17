@@ -243,7 +243,7 @@ struct MobileLibraryView: View {
             machine: machine, context: model.context, passwords: model.passwords,
             tester: app.tester, defaultSharedClipboard: settings.defaultSharedClipboard, discovered: discovered,
             publicConsents: model.publicConsents, ssh: model.ssh, sshTester: app.sshTester,
-            keyPicker: AppPanels.keyFilePicker()
+            keyPicker: AppPanels.keyFilePicker(), remoteDisplay: sessions.resolution?.adjuster
         ))
     }
 
