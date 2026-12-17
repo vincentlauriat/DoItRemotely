@@ -125,6 +125,24 @@ struct RemoteResolutionTests {
                 == DisplayMode(width: 1600, height: 900, hz: 60, colorDepth: 8, scaling: false))
     }
 
+    /// The iPhone Duo (466×678 pt, @3x), held either way: the landscape viewport ×2 (1356×828), 1280×800.
+    @Test func duoGets1280x800InEitherOrientation() throws {
+        let expected = DisplayMode(width: 1280, height: 800, hz: 60, colorDepth: 8, scaling: false)
+        let portrait = ClientViewport.touchScreen(width: 466, height: 678, scale: 3,
+                                                  enlargement: ClientViewport.phoneEnlargement)
+        let landscape = ClientViewport.touchScreen(width: 678, height: 466, scale: 3,
+                                                   enlargement: ClientViewport.phoneEnlargement)
+        #expect(portrait == landscape)
+        #expect(portrait == ClientViewport(width: 1356, height: 828, backingScale: 1.5))
+        #expect(try choose(portrait) == expected)
+    }
+
+    /// An iPad 13" (1032×1376 pt, @2x) keeps the Mac's rule (1376×980): 1280×960, Retina.
+    @Test func iPadThirteenInchGets1280x960() throws {
+        let viewport = ClientViewport.touchScreen(width: 1032, height: 1376, scale: 2, enlargement: 1)
+        #expect(try choose(viewport) == DisplayMode(width: 1280, height: 960, hz: 60, colorDepth: 8, scaling: true))
+    }
+
     @Test func aWideViewportKeepsTheCurrentMode() throws {
         #expect(try choose(ClientViewport(width: 6000, height: 2000)) == nil)
     }

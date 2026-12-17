@@ -141,12 +141,10 @@ struct MachineEditorView: View {
                     }
                 }
 
-                #if os(macOS)
-                // Step 11 adapts the remote Mac to this Mac's window; iOS sessions never do (T10.5).
+                // Step 11 adapts the remote Mac to this device's screen (macOS and iOS).
                 if model.showsResolutionSettings {
                     resolutionSection
                 }
-                #endif
 
                 if model.showsScreenSettings {
                     Section(settings.t("editor_section_session")) {

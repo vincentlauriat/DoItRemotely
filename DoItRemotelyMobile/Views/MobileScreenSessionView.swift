@@ -118,7 +118,10 @@ struct MobileScreenSessionView: View {
             }
             .background(.black)
             .safeAreaInset(edge: .top, spacing: 0) {
-                if let failure = session.failure { banner(failure) }
+                VStack(spacing: 0) {
+                    if let failure = session.failure { banner(failure) }
+                    if let notice = session.resolutionNotice { resolutionNotice(notice) }
+                }
             }
     }
 
@@ -185,6 +188,14 @@ struct MobileScreenSessionView: View {
                 Picker(settings.t("screen_scaling"), selection: scalingBinding) {
                     Text(settings.t("scaling_fit")).tag(ScalingMode.fit)
                     Text(settings.t("scaling_actual")).tag(ScalingMode.actual)
+                }
+                if let mode = session.adaptedMode {
+                    // The remote display runs in a mode chosen for this device until the session closes.
+                    Section("\(mode.sizeText) · \(settings.t("session_resolution_help"))") {
+                        Button(settings.t("session_restore_resolution"), systemImage: "rectangle.arrowtriangle.2.inward") {
+                            session.restoreResolutionNow()
+                        }
+                    }
                 }
             } label: {
                 Label(settings.t("screen_display_menu"), systemImage: mode == .trackpad
@@ -352,6 +363,25 @@ struct MobileScreenSessionView: View {
         }
     }
 
+    /// The remote resolution could not be adapted (or restored): one line, the session goes on.
+    private func resolutionNotice(_ notice: RemoteResolutionNotice) -> some View {
+        HStack(spacing: 8) {
+            Rectangle().fill(.orange).frame(width: 3)
+            Image(systemName: "rectangle.dashed").foregroundStyle(.orange)
+            Text(notice.message(settings.t))
+                .font(.footnote)
+                .lineLimit(3)
+            Spacer(minLength: 0)
+            Button(settings.t("resolution_notice_dismiss")) { session.dismissResolutionNotice() }
+                .controlSize(.small)
+        }
+        .padding(.trailing, 12)
+        .padding(.vertical, 6)
+        .fixedSize(horizontal: false, vertical: true)
+        .background(.orange.opacity(0.12))
+        .background(.bar)
+    }
+
     private func banner(_ failure: SessionFailure) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Rectangle().fill(.red).frame(width: 3)
@@ -418,7 +448,7 @@ struct MobileScreenSessionView: View {
             machine: machine, context: manager.context, passwords: manager.passwords,
             tester: manager.tester, defaultSharedClipboard: settings.defaultSharedClipboard,
             publicConsents: manager.publicConsents, ssh: manager.ssh, sshTester: manager.sshTester,
-            keyPicker: AppPanels.keyFilePicker()))
+            keyPicker: AppPanels.keyFilePicker(), remoteDisplay: manager.resolution?.adjuster))
     }
 }
 

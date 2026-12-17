@@ -618,6 +618,7 @@ enum Strings {
             // Remote resolution (design 2026-12-07)
             "session_adapting_resolution": "Adaptation de la résolution…",
             "session_resolution_help": "Résolution distante adaptée, restaurée à la fermeture de cette fenêtre",
+            "session_resolution_help_ios": "Résolution distante adaptée, restaurée à la fermeture de la session",
             "session_restore_resolution": "Restaurer la résolution maintenant",
             "resolution_notice_dismiss": "Masquer",
             "resolution_not_adapted": "Résolution non adaptée : %@",
@@ -638,6 +639,7 @@ enum Strings {
             "resolution_reason_other": "erreur",
             "editor_section_resolution": "Résolution distante",
             "field_adapt_resolution": "Adapter à cette fenêtre",
+            "field_adapt_resolution_ios": "Adapter à cet appareil",
             "field_resolution_ssh_machine": "Machine SSH",
             "resolution_ssh_none": "Aucune",
             "resolution_help": "Nécessite displayplacer sur le Mac distant (brew install displayplacer)",
@@ -1291,6 +1293,7 @@ enum Strings {
             // Remote resolution (design 2026-12-07)
             "session_adapting_resolution": "Adapting the resolution…",
             "session_resolution_help": "Remote resolution adapted, restored when this window closes",
+            "session_resolution_help_ios": "Remote resolution adapted, restored when the session closes",
             "session_restore_resolution": "Restore Resolution Now",
             "resolution_notice_dismiss": "Dismiss",
             "resolution_not_adapted": "Resolution not adapted: %@",
@@ -1311,6 +1314,7 @@ enum Strings {
             "resolution_reason_other": "error",
             "editor_section_resolution": "Remote resolution",
             "field_adapt_resolution": "Adapt to this window",
+            "field_adapt_resolution_ios": "Adapt to this device",
             "field_resolution_ssh_machine": "SSH machine",
             "resolution_ssh_none": "None",
             "resolution_help": "Needs displayplacer on the remote Mac (brew install displayplacer)",

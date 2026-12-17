@@ -33,8 +33,8 @@ final class AppComposition {
     let sshTester: any SSHTester
     let makeDiscovery: @MainActor () -> DiscoveryService
     let apiKeyChecker: any APIKeyChecking
-    /// Remote resolution (design 2026-12-07, Step 11): the macOS app's coordinator, so its delegate
-    /// waits for the restores on ⌘Q. Nil on iOS, where a session never adapts the remote resolution.
+    /// Remote resolution (design 2026-12-07, Step 11): the coordinator, on macOS and iOS; the macOS
+    /// app's delegate also waits for its restores on ⌘Q.
     let resolution: RemoteResolutionCoordinator?
     /// The Apple model's availability (Settings › Assistant); fixed under XCTest and the demo.
     let appleStatus: AppleModelStatus
@@ -172,7 +172,6 @@ final class AppComposition {
             powerCenter = nil
         }
         #endif
-        #if os(macOS)
         // Remote resolution (design 2026-12-07): the ledger in the user's defaults and the real SSH
         // adjuster, except under the hosted tests and in every demo mode (in memory, scripted).
         let resolutionLedger: any RemoteResolutionLedger = inMemory
@@ -186,10 +185,7 @@ final class AppComposition {
         #endif
         let resolution: RemoteResolutionCoordinator? = RemoteResolutionCoordinator(
             adjuster: adjuster, ledger: resolutionLedger,
-            viewport: { ClientViewport.sessionWindowOnCurrentScreen() })
-        #else
-        let resolution: RemoteResolutionCoordinator? = nil
-        #endif
+            viewport: { ClientViewport.sessionWindowOnCurrentScreen() })   // `RemoteResolution+macOS/iOS.swift`
         self.resolution = resolution
         var resilience = SessionResilience()
         #if !os(macOS)
